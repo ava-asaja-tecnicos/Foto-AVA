@@ -1,6 +1,6 @@
 // Service worker de FOTO-AVA: guarda la app para que funcione sin cobertura
 // y comprueba siempre si hay una versión nueva en GitHub.
-const CACHE = 'foto-ava-v3';
+const CACHE = 'foto-ava-v4';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/piexif.js', './lib/jszip.min.js',

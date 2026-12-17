@@ -204,7 +204,7 @@
   </header>
   <main>
     <label class="f" for="fi-name">Nombre del proyecto *</label>
-    <input class="txt" id="fi-name" placeholder="Ej.: NZ Granja escuela Los Almendros" autocomplete="off">
+    <input class="txt" id="fi-name" placeholder="Ej.: Aforo naranjo Llíria Pol. 12" autocomplete="off">
     <label class="f" for="fi-type">Tipo</label>
     <select id="fi-type"></select>
     <label class="f" for="fi-mun">Municipio</label>
@@ -346,7 +346,7 @@
     <button class="opt main" id="exp-word"><strong>Informe Word (.docx)</strong><span>Portada con la ficha, fotos con su pie (descripción, coordenadas, fecha y orientación) y tablas de puntos y medidas.</span></button>
     <button class="opt main" id="exp-mail"><strong>ZIP para enviar por correo</strong><span>Fotos comprimidas (más ligeras), el informe Word y el listado de fotos en un solo archivo. Al pulsar «Compartir» eliges Correo, Gmail, Outlook o WhatsApp.</span></button>
     <button class="opt" id="exp-zip"><strong>Paquete completo (.zip, fotos a máxima calidad)</strong><span>Fotos, Word, listado CSV y mapa KML (fotos, puntos y medidas) para Google Earth o QGIS.</span></button>
-    <button class="opt" id="exp-photos"><strong>Guardar en el móvil</strong><span>iPhone: se abre Compartir y pulsas «Guardar imágenes». Android: las fotos van a Descargas y las ves en la Galería.</span></button>
+    <button class="opt" id="exp-photos"><strong>Guardar en el móvil</strong><span>iPhone: se abre Compartir y pulsas «Guardar imágenes». Android: las fotos se guardan en Descargas y las ves en la Galería o en Google Fotos (carpeta Download).</span></button>
     <button class="opt" id="exp-csv"><strong>Solo el listado (CSV)</strong><span>Relación de fotos, puntos y medidas.</span></button>
     <div class="progress" id="exp-progress"></div>
     <div class="ready" id="exp-ready">
@@ -391,7 +391,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.2 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v1.3 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -831,6 +831,23 @@ async function makeThumb(img) {
   cv.getContext('2d').drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
   return canvasBlob(cv, 0.8);
 }
+// Miniatura y vista previa con las flechas y círculos dibujados (la foto original no se toca)
+async function markedCanvas(it, maxSide) {
+  const { img, url } = await loadImage(it.blob);
+  const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+  const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  URL.revokeObjectURL(url);
+  (it.marks || []).forEach(m => drawMark(ctx, cv.width, cv.height, m));
+  return cv;
+}
+async function markedThumb(it) {
+  const src = await markedCanvas(it, 900), s = 320, r = Math.max(s / src.width, s / src.height);
+  const cv = document.createElement('canvas'); cv.width = cv.height = s;
+  cv.getContext('2d').drawImage(src, (s - src.width * r) / 2, (s - src.height * r) / 2, src.width * r, src.height * r);
+  src.width = src.height = 0;
+  return canvasBlob(cv, 0.8);
+}
 async function nextOrd(pid) { const l = await itemsOf(pid); return l.reduce((m, i) => Math.max(m, i.ord ?? i.ts), 0) + 1; }
 
 $('cap-file').addEventListener('change', async (e) => {
@@ -949,6 +966,10 @@ async function renderGallery() {
   if (!current) return go('projects');
   freeUrls();
   const list = await orderedItems(current.id);
+  // fotos marcadas con una versión anterior: rehace su miniatura con las marcas
+  for (const it of list) if (it.kind === 'photo' && it.marks && it.marks.length && !it.thumbMk) {
+    try { it.thumb = await markedThumb(it); it.thumbMk = true; await dbPut('photos', it); } catch (e) {}
+  }
   const nf = list.filter(i => i.kind === 'photo').length;
   $('gal-title').textContent = current.name;
   $('gal-sub').textContent = `${nf} foto${nf === 1 ? '' : 's'} · ${list.length - nf} puntos/medidas`;
@@ -988,7 +1009,10 @@ function openItem(it) {
   editing = it;
   const isPhoto = it.kind === 'photo';
   $('mi-img').style.display = isPhoto ? 'block' : 'none';
-  if (isPhoto) $('mi-img').src = objUrl(it.blob);
+  if (isPhoto) {
+    $('mi-img').src = objUrl(it.blob);
+    if (it.marks && it.marks.length) markedCanvas(it, 1400).then(cv => { if (editing === it) $('mi-img').src = cv.toDataURL('image/jpeg', 0.85); }).catch(() => {});
+  }
   $('mi-title').textContent = `${kindName(it)} ${label(it)}`;
   $('mi-desc-l').textContent = it.kind === 'point' ? 'Nota' : it.kind === 'measure' ? 'Nombre' : 'Descripción';
   $('mi-desc').value = it.desc || '';
@@ -1066,6 +1090,7 @@ $('an-undo').onclick = () => { anMarks.pop(); drawAn(); };
 $('an-back').onclick = () => { go('gallery'); };
 $('an-save').onclick = async () => {
   anItem.marks = anMarks; anItem.mod = Date.now();
+  try { anItem.thumb = await markedThumb(anItem); anItem.thumbMk = anMarks.length > 0; } catch (e) {}
   await dbPut('photos', anItem);
   toast(anMarks.length ? 'Marcas guardadas' : 'Marcas quitadas');
   go('gallery');
@@ -1436,7 +1461,7 @@ $('exp-mail').addEventListener('click', async () => {
     prepared = [new File([blob], name, { type: 'application/zip' })];
     await markExported();
     const big = blob.size > 20 * 1048576;
-    showReady(`ZIP listo: ${name} (${mb(blob)}).` + (big ? ' Pesa más de 20 MB: puede que el correo no lo admita; en ese caso guárdalo en Drive y envía el enlace.' : ' Pulsa «Compartir» y elige el correo.'));
+    showReady(`ZIP listo: ${name} (${mb(blob)}).` + (big ? ' Pesa más de 20 MB: puede que el correo no lo admita; en ese caso guárdalo en Drive y envía el enlace.' : (IS_ANDROID ? ' Pulsa «Guardar»: irá a Descargas y desde Gmail u Outlook lo adjuntas con el clip.' : ' Pulsa «Compartir» y elige el correo.')));
   } catch (e) { toast('Error al preparar el ZIP: ' + e.message, 6000); prog(''); }
   setBusy(false);
 });
@@ -1475,9 +1500,11 @@ $('exp-photos').addEventListener('click', async () => {
       prog(`Preparando foto ${i + 1} de ${list.length}…`);
       files.push(new File([(await renderPhoto(list[i], current, opt)).blob], fileName(list[i], current), { type: 'image/jpeg' }));
     }
-    prepared = files;
+    prepared = files; prepared.toDownload = IS_ANDROID;
     await markExported();
-    showReady(`${files.length} fotos listas. iPhone: pulsa «Guardar imágenes». Android: elige Descargas o Google Fotos.`);
+    showReady(IS_ANDROID
+      ? `${files.length} fotos listas. Pulsa «Guardar» y se guardarán en Descargas; las verás en la Galería o en Google Fotos, carpeta Download.`
+      : `${files.length} fotos listas. Pulsa «Compartir» y elige «Guardar imágenes».`);
   } catch (e) { toast('Error al preparar las fotos: ' + e.message, 6000); prog(''); }
   setBusy(false);
 });
@@ -1488,20 +1515,30 @@ $('exp-csv').addEventListener('click', async () => {
   prepared = [new File([csvOf(list, current)], name, { type: 'text/csv' })];
   showReady('Listado listo: ' + name);
 });
-async function shareFiles(files, title) {
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+// Chrome en Android solo deja compartir imágenes, texto, audio, vídeo y PDF: un ZIP o un Word da «Permission denied»
+function shareableType(f) { return /^(image|text|audio|video)\//.test(f.type) || f.type === 'application/pdf'; }
+async function downloadFiles(files) {
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], a = document.createElement('a');
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    if (i < files.length - 1) await new Promise(r => setTimeout(r, 450));
+  }
+  toast(files.length > 1
+    ? `${files.length} archivos guardados en Descargas. Si el móvil pregunta si permites varias descargas, pulsa «Permitir».`
+    : `Guardado en Descargas: ${files[0].name}`, 6000);
+}
+async function shareFiles(files, title, forceDownload) {
+  if (forceDownload || (IS_ANDROID && files.some(f => !shareableType(f)))) return downloadFiles(files);
   if (navigator.canShare && navigator.canShare({ files })) {
     try { await navigator.share({ files, title }); }
-    catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir: ' + e.message, 5000); }
-  } else {
-    for (const f of files) {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    }
-  }
+    catch (e) { if (e.name !== 'AbortError') await downloadFiles(files); }
+  } else await downloadFiles(files);
 }
 // Compartir en un toque aparte: iOS solo abre el menú justo después de pulsar
-$('exp-share').addEventListener('click', () => prepared && shareFiles(prepared, current.name));
+$('exp-share').addEventListener('click', () => prepared && shareFiles(prepared, current.name, prepared.toDownload));
 
 /* ================= COPIA DE SEGURIDAD ================= */
 $('bk-make').addEventListener('click', async () => {
