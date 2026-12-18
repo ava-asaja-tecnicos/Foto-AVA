@@ -203,7 +203,7 @@
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
     <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.9</span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v2.0</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
@@ -251,6 +251,8 @@
     <input class="txt" id="fi-tit" autocomplete="off">
     <label class="f" for="fi-exp">Nº de expediente / póliza / REGA</label>
     <input class="txt" id="fi-exp" autocomplete="off">
+    <label class="f" for="fi-group">Agrupar las fotos al exportar</label>
+    <select id="fi-group"><option value="">Sin agrupar</option><option value="par">Por parcela SIGPAC</option><option value="rec">Por recinto SIGPAC</option><option value="finca">Por finca (la escribes tú)</option></select>
     <label class="f" for="fi-notes">Notas</label>
     <textarea id="fi-notes"></textarea>
     <p class="muted">Estos datos van a la portada del Word, al listado CSV y a las propiedades de las fotos. No aparecen en el cajetín.</p>
@@ -288,6 +290,11 @@
     </div>
 
     <div class="accwarn" id="cap-accwarn"></div>
+    <div id="cap-fincabox" style="display:none">
+      <label class="f" for="cap-finca">Finca (se mantiene para las siguientes fotos)</label>
+      <input class="txt" id="cap-finca" list="fincas" placeholder="Ej.: El Pla" autocomplete="off" enterkeyhint="done">
+    </div>
+    <datalist id="fincas"></datalist>
     <label class="f" for="cap-desc">Descripción (teclea o dicta con el micrófono del teclado)</label>
     <input class="txt" id="cap-desc" list="hist" placeholder="Ej.: fachada derecha" autocomplete="off" enterkeyhint="done">
     <datalist id="hist"></datalist>
@@ -448,6 +455,11 @@
       <span class="muted">Las fotos marcadas «sin cajetín» o sin posición GPS salen siempre sin él.</span>
     </div>
     <div class="box">
+      <strong>Agrupar las fotos</strong>
+      <div class="seg" id="exp-group"><button data-g="">No</button><button data-g="par">Parcela</button><button data-g="rec">Recinto</button><button data-g="finca">Finca</button></div>
+      <span class="muted" id="exp-group-txt" style="display:block;margin-top:6px"></span>
+    </div>
+    <div class="box">
       <strong>Informe (PDF y Word): fotos por página</strong>
       <div class="seg" id="exp-per"><button data-n="1">1</button><button data-n="2" class="on">2</button><button data-n="4">4</button></div>
     </div>
@@ -516,7 +528,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.9 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v2.0 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -527,6 +539,10 @@
     <h2 style="margin-top:12px" id="mi-title">Foto</h2>
     <label class="f" for="mi-desc" style="margin-top:4px" id="mi-desc-l">Descripción</label>
     <input class="txt" id="mi-desc" list="hist" autocomplete="off" enterkeyhint="done">
+    <div id="mi-fincabox" style="display:none">
+      <label class="f" for="mi-finca" style="margin-top:8px">Finca</label>
+      <input class="txt" id="mi-finca" list="fincas" autocomplete="off" enterkeyhint="done">
+    </div>
     <div class="kv" id="mi-kv"></div>
     <div id="mi-photo-opts">
       <label class="f" for="mi-dmg" style="margin-top:10px">Daño estimado en esta foto</label>
@@ -759,7 +775,7 @@ async function projectCard(p) {
   const ph = items.filter(i => i.kind === 'photo' && i.thumb).sort((a, c) => c.ts - a.ts)[0];
   const nf = items.filter(i => i.kind === 'photo').length;
   const sg = (items.find(i => i.sig && i.sig.ref) || {}).sig;
-  const where = p.mun ? esc(p.mun) + ' · ' : sg ? 'Recinto ' + esc(sg.ref) + ' · ' : '';
+  const where = p.mun ? esc(p.mun) + ' · ' : sg ? 'Recinto ' + esc(refTxt(sg.ref)) + ' · ' : '';
   b.innerHTML = (ph ? `<img class="pthumb" src="${objUrl(ph.thumb)}" alt="">` : `<div class="badge" style="background:${t.color}">${typeSvg(TYPES[p.type] ? p.type : 'otro', 22)}</div>`) +
     `<div class="info"><strong>${esc(p.name)}</strong><span>${esc(t.short)} · ${where}${nf} foto${nf === 1 ? '' : 's'}${n > nf ? ` + ${n - nf}` : ''} · ${fmtDate(p.updated || p.created)}</span></div>${tag}`;
   let timer, long = false;
@@ -838,6 +854,7 @@ async function openFicha(mode, id, ret, presetType) {
   $('fi-title').textContent = mode === 'edit' ? p.name : 'Nuevo proyecto';
   $('fi-name').value = p.name || ''; $('fi-type').value = p.type || presetType || 'su';
   $('fi-mun').value = p.mun || ''; $('fi-tit').value = p.tit || ''; $('fi-exp').value = p.exp || ''; $('fi-notes').value = p.notes || '';
+  $('fi-group').value = p.group || '';
   $('fi-del').style.display = mode === 'edit' ? 'block' : 'none';
   $('fi-more').style.display = mode === 'edit' ? 'block' : 'none';
   $('fi-arch').textContent = p.archived ? 'Recuperar del archivo' : 'Archivar';
@@ -850,7 +867,7 @@ $('fi-save').addEventListener('click', async () => {
   const name = $('fi-name').value.trim();
   if (!name) return toast('Pon un nombre al proyecto');
   const now = Date.now();
-  const data = { name, type: $('fi-type').value, mun: $('fi-mun').value.trim(), tit: $('fi-tit').value.trim(), exp: $('fi-exp').value.trim(), notes: $('fi-notes').value.trim() };
+  const data = { name, type: $('fi-type').value, mun: $('fi-mun').value.trim(), tit: $('fi-tit').value.trim(), exp: $('fi-exp').value.trim(), notes: $('fi-notes').value.trim(), group: $('fi-group').value };
   if (fichaMode === 'new') {
     const id = await dbPut('projects', Object.assign(data, { created: now, updated: now, counter: 0, pcounter: 0 }));
     openProject(id);
@@ -863,7 +880,7 @@ $('fi-save').addEventListener('click', async () => {
 });
 $('fi-dup').addEventListener('click', async () => {
   const now = Date.now();
-  const copy = { name: current.name + ' (2)', type: current.type, mun: current.mun, tit: current.tit, exp: current.exp, notes: current.notes,
+  const copy = { name: current.name + ' (2)', type: current.type, mun: current.mun, tit: current.tit, exp: current.exp, notes: current.notes, group: current.group || '',
                  created: now, updated: now, counter: 0, pcounter: 0 };
   const id = await dbPut('projects', copy);
   toast('Ficha duplicada. Cambia el nombre si hace falta.', 3500);
@@ -1007,7 +1024,8 @@ async function sigpacAt(pos) {
   } catch (e) { return null; } finally { clearTimeout(tm); }
 }
 function fmtHa(v) { return v === null || v === undefined || v === '' ? '' : Number(v).toFixed(2).replace('.', ',') + ' ha'; }
-function sigShort(s) { return s && s.ref ? `SIGPAC ${s.ref} · uso ${s.uso}${s.sup !== undefined && s.sup !== null ? ' · ' + fmtHa(s.sup) : ''}` : ''; }
+function refTxt(r) { return String(r || '').replace(/-/g, '/'); }
+function sigShort(s) { return s && s.ref ? `SIGPAC ${refTxt(s.ref)} · uso ${s.uso}${s.sup !== undefined && s.sup !== null ? ' · ' + fmtHa(s.sup) : ''}` : ''; }
 function sigLine(s) { return s && s.ref ? `${sigShort(s)} (consultado el ${fmtDate(s.at)})` : ''; }
 // Añade la referencia SIGPAC a un elemento guardado (en segundo plano; si no hay cobertura, se completa al exportar)
 async function fillSig(it) {
@@ -1052,7 +1070,7 @@ async function prepList(progress) {
     it.sha = await sha256(it.blob); it.shaLate = true;
     if (it.sha) await dbPut('photos', it);
   }
-  return list;
+  return applyGroups(list, current);
 }
 
 /* ================= ETIQUETAS ================= */
@@ -1090,7 +1108,17 @@ async function refreshCaptureInfo() {
   $('cap-compass-on').style.display = compassOn ? 'none' : '';
   renderChips();
   renderAdvice(items);
+  syncFinca(items);
 }
+function curFinca() { return current && current.group === 'finca' ? ($('cap-finca').value.trim() || undefined) : undefined; }
+function syncFinca(items) {
+  const on = current.group === 'finca';
+  $('cap-fincabox').style.display = on ? '' : 'none';
+  if (on && document.activeElement !== $('cap-finca')) $('cap-finca').value = current.lastFinca || '';
+  const names = [...new Set(items.map(i => (i.finca || '').trim()).filter(Boolean))];
+  $('fincas').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+}
+$('cap-finca').addEventListener('change', async () => { current.lastFinca = $('cap-finca').value.trim(); await dbPut('projects', current); });
 function renderAdvice(items) {
   const st = advStatus(current.type, items), box = $('cap-adv');
   if (!st.length) { box.style.display = 'none'; return; }
@@ -1164,7 +1192,7 @@ $('cap-file').addEventListener('change', async (e) => {
     current.counter = (current.counter || 0) + 1;
     current.updated = ts;
     const desc = $('cap-desc').value.trim();
-    const item = { kind: 'photo', projectId: current.id, n: current.counter, desc, ts, mod: ts, ord: await nextOrd(current.id),
+    const item = { kind: 'photo', projectId: current.id, finca: curFinca(), n: current.counter, desc, ts, mod: ts, ord: await nextOrd(current.id),
                    pos, heading: s.heading, blob: file, thumb, w: img.naturalWidth, h: img.naturalHeight, marks: [], noBox: false,
                    sha: await sha256(file) };
     item.id = await dbPut('photos', item);
@@ -1195,7 +1223,7 @@ $('mp-save').addEventListener('click', async () => {
   const ts = Date.now();
   current.pcounter = (current.pcounter || 0) + 1; current.updated = ts;
   const note = $('mp-note').value.trim();
-  const pt = { kind: 'point', projectId: current.id, n: current.pcounter, desc: note, ts, mod: ts, ord: await nextOrd(current.id), pos: pointPos };
+  const pt = { kind: 'point', projectId: current.id, finca: curFinca(), n: current.pcounter, desc: note, ts, mod: ts, ord: await nextOrd(current.id), pos: pointPos };
   pt.id = await dbPut('photos', pt);
   fillSig(pt);
   await dbPut('projects', current);
@@ -1234,7 +1262,7 @@ function measureCalc(pts, closed) {
 }
 function cmpText(area, sg) {
   const ha = area / 10000, d = (ha - sg.sup) / sg.sup * 100;
-  return `Recinto SIGPAC ${esc(sg.ref)}: <b>${fmtHa(sg.sup)}</b> · medido <b>${fmtHa(ha)}</b> (${d >= 0 ? '+' : ''}${f1(d, 0)} %). Compara solo si has recorrido el recinto entero.`;
+  return `Recinto SIGPAC ${esc(refTxt(sg.ref))}: <b>${fmtHa(sg.sup)}</b> · medido <b>${fmtHa(ha)}</b> (${d >= 0 ? '+' : ''}${f1(d, 0)} %). Compara solo si has recorrido el recinto entero.`;
 }
 function renderMeasure() {
   const closed = $('me-closed').checked, { len, area, u } = measureCalc(mePts, closed);
@@ -1263,7 +1291,7 @@ $('me-save').addEventListener('click', async () => {
   if (mePts.length < 2) return toast('Hacen falta al menos 2 puntos');
   const closed = $('me-closed').checked && mePts.length >= 3, { len, area } = measureCalc(mePts, closed), ts = Date.now();
   current.mcounter = (current.mcounter || 0) + 1; current.updated = ts;
-  const mi = { kind: 'measure', projectId: current.id, n: current.mcounter, desc: $('me-name').value.trim() || (closed ? 'Superficie' : 'Distancia'),
+  const mi = { kind: 'measure', projectId: current.id, finca: curFinca(), n: current.mcounter, desc: $('me-name').value.trim() || (closed ? 'Superficie' : 'Distancia'),
     ts, mod: ts, ord: await nextOrd(current.id), pts: mePts, closed, len, area, pos: mePts[0] };
   mi.id = await dbPut('photos', mi);
   fillSig(mi);
@@ -1358,7 +1386,7 @@ function openSample(it) {
   if (!it && saPos) sigpacAt(saPos).then(sg => {
     if (!sg || !sg.ref) return;
     saSig = sg;
-    $('sa-suphint').textContent = `Recinto SIGPAC ${sg.ref}: ${fmtHa(sg.sup)}. Úsalo solo si todo el recinto es la parcela aforada.`;
+    $('sa-suphint').textContent = `Recinto SIGPAC ${refTxt(sg.ref)}: ${fmtHa(sg.sup)}. Úsalo solo si todo el recinto es la parcela aforada.`;
     if (!$('sa-sup').value) $('sa-sup').placeholder = String(Number(sg.sup).toFixed(2)).replace('.', ',') + ' (SIGPAC)';
   });
   renderSample(); go('sample');
@@ -1377,7 +1405,7 @@ $('sa-save').addEventListener('click', async () => {
                  desc: $('sa-name').value.trim() || `${cropOf($('sa-crop').value)[1]} · ${$('sa-unit').value}`, mod: ts };
   if (saEdit) { Object.assign(saEdit, data); await dbPut('photos', saEdit); toast('Muestreo actualizado'); go('gallery'); return; }
   current.scounter = (current.scounter || 0) + 1; current.updated = ts;
-  const it = Object.assign({ kind: 'sample', projectId: current.id, n: current.scounter, ts, ord: await nextOrd(current.id), pos: saPos, sig: saSig && saSig.ref ? saSig : undefined }, data);
+  const it = Object.assign({ kind: 'sample', projectId: current.id, finca: curFinca(), n: current.scounter, ts, ord: await nextOrd(current.id), pos: saPos, sig: saSig && saSig.ref ? saSig : undefined }, data);
   it.id = await dbPut('photos', it);
   if (saPos && !it.sig) fillSig(it);
   await dbPut('projects', current);
@@ -1451,6 +1479,8 @@ function openItem(it) {
   $('mi-title').textContent = `${kindName(it)} ${label(it)}`;
   $('mi-desc-l').textContent = it.kind === 'point' ? 'Nota' : it.kind === 'measure' ? 'Nombre' : 'Descripción';
   $('mi-desc').value = it.desc || '';
+  $('mi-fincabox').style.display = current.group === 'finca' || it.finca ? '' : 'none';
+  $('mi-finca').value = it.finca || '';
   $('mi-photo-opts').style.display = isPhoto ? 'block' : 'none';
   $('mi-dmg').value = it.dmg === undefined || it.dmg === null ? '' : String(it.dmg);
   $('mi-sample').style.display = it.kind === 'sample' ? 'block' : 'none';
@@ -1483,6 +1513,7 @@ $('mi-save').addEventListener('click', async () => {
   const d = $('mi-desc').value.trim();
   if (d !== (editing.desc || '')) await learn(d);
   editing.desc = d; editing.noBox = $('mi-nobox').checked; editing.mod = Date.now();
+  if ($('mi-fincabox').style.display !== 'none') editing.finca = $('mi-finca').value.trim() || undefined;
   if (editing.kind === 'photo') editing.dmg = $('mi-dmg').value === '' ? null : +$('mi-dmg').value;
   await dbPut('photos', editing);
   $('m-item').classList.remove('on');
@@ -1687,19 +1718,58 @@ async function renderPhoto(ph, project, opt) {
   return { blob: out, w: W, h: H };
 }
 
+/* ================= AGRUPAR ================= */
+const GROUPS = { par: 'Parcela SIGPAC', rec: 'Recinto SIGPAC', finca: 'Finca' };
+function sigCode(ref, upTo) { return ref.split('-').slice(0, upTo).join('/'); }
+function groupOf(it, mode) {
+  if (mode === 'finca') {
+    const f = (it.finca || '').trim();
+    return f ? { key: 'f:' + f.toLowerCase(), name: f, slug: slug(f, 30) } : { key: '~', name: 'Sin finca asignada', slug: 'Sin-finca' };
+  }
+  if (!(it.sig && it.sig.ref)) return { key: '~', name: 'Sin referencia SIGPAC', slug: 'Sin-SIGPAC' };
+  const code = sigCode(it.sig.ref, mode === 'par' ? 6 : 7);
+  return { key: code, name: code, slug: code.replace(/\//g, '-') };
+}
+// Ordena los elementos por grupo (en el orden en que aparece cada grupo; los «sin grupo» al final) y marca cada uno con ._g
+function applyGroups(list, project) {
+  const mode = project.group;
+  list.forEach(i => delete i._g);
+  if (!GROUPS[mode]) return list;
+  const order = new Map();
+  list.forEach(i => { i._g = groupOf(i, mode); if (!order.has(i._g.key)) order.set(i._g.key, order.size); });
+  const rank = (i) => i._g.key === '~' ? 1e9 : order.get(i._g.key);
+  return list.map((i, ix) => [i, ix]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function groupsOf(list) {
+  const m = new Map();
+  list.forEach(i => { if (!i._g) return; if (!m.has(i._g.key)) m.set(i._g.key, Object.assign({}, i._g, { items: [] })); m.get(i._g.key).items.push(i); });
+  return [...m.values()];
+}
+function groupTitle(project, g) { return g.key === '~' ? g.name : `${GROUPS[project.group]} ${g.name}`; }
+function groupInfo(project, g) {
+  const ph = g.items.filter(i => i.kind === 'photo').length, recs = new Map();
+  g.items.forEach(i => { if (i.sig && i.sig.ref && !recs.has(i.sig.ref)) recs.set(i.sig.ref, i.sig); });
+  const parts = [`${ph} foto${ph === 1 ? '' : 's'}`];
+  const r = [...recs.values()];
+  if (project.group === 'rec' && r.length) parts.push([r[0].uso ? 'uso ' + r[0].uso : '', fmtHa(r[0].sup)].filter(Boolean).join(' · '));
+  else if (r.length) parts.push((r.length === 1 ? 'recinto ' : 'recintos ') + r.map(x => sigCode(x.ref, 7) + (x.uso ? ' (' + x.uso + (x.sup !== null && x.sup !== undefined ? ', ' + fmtHa(x.sup) : '') + ')' : '')).join('; '));
+  return parts.filter(Boolean).join(' · ');
+}
+
 /* ================= EXPORTAR ================= */
 function slug(s, max = 40) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ñ/gi, 'n')
     .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max).replace(/-+$/, '');
 }
 function projSlug(p) { return slug(p.name, 45).replace(/-/g, '_'); }
-function fileName(ph, project) { const d = slug(ph.desc, 50).toLowerCase(); return `${projSlug(project)}_${pad3(ph.n)}${d ? '_' + d : ''}.jpg`; }
+function fileName(ph, project) { const d = slug(ph.desc, 50).toLowerCase(); return `${ph._g ? ph._g.slug + '_' : ''}${projSlug(project)}_${pad3(ph.n)}${d ? '_' + d : ''}.jpg`; }
+function zipPath(ph, project) { return 'fotos/' + (ph._g ? ph._g.slug + '/' : '') + fileName(ph, project); }
 function dateTag() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
 function exportOpts() { return { box: $('exp-box').checked, marks: $('exp-marks').checked, meteo: $('exp-meteo').checked }; }
 
 function csvOf(list, project) {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256', 'Daño estimado (%)', 'Muestreo']];
+  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256', 'Daño estimado (%)', 'Muestreo', 'Finca', 'Grupo']];
   for (const it of list) {
     let x = '', y = '', z = '', la = '', lo = '', ac = '';
     if (it.pos) {
@@ -1709,15 +1779,15 @@ function csvOf(list, project) {
     }
     rows.push([label(it), kindName(it), it.desc, it.kind === 'photo' ? fileName(it, project) : '', x, y, z, la, lo, ac,
       fmtHead(it.heading), it.kind === 'measure' ? Math.round(it.len) : '', it.kind === 'measure' && it.area !== null ? Math.round(it.area) : '',
-      fmtDate(it.ts), fmtTime(it.ts), it.sig && it.sig.ref ? it.sig.ref : '', it.sig && it.sig.uso ? it.sig.uso : '',
+      fmtDate(it.ts), fmtTime(it.ts), it.sig && it.sig.ref ? refTxt(it.sig.ref) : '', it.sig && it.sig.uso ? it.sig.uso : '',
       it.sig && it.sig.ref && it.sig.sup !== null && it.sig.sup !== undefined ? String(it.sig.sup).replace('.', ',') : '', it.sha || '',
-      it.dmg !== null && it.dmg !== undefined ? it.dmg : '', it.kind === 'sample' ? sampleSummary(it) + ' · recuentos: ' + it.counts.join(' ') : '']);
+      it.dmg !== null && it.dmg !== undefined ? it.dmg : '', it.kind === 'sample' ? sampleSummary(it) + ' · recuentos: ' + it.counts.join(' ') : '', it.finca || '', it._g ? it._g.name : '']);
   }
   return '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
 function kmlOf(list, project) {
   const c = (p) => `${p.lon.toFixed(7)},${p.lat.toFixed(7)},0`;
-  const pm = list.filter(i => i.pos).map(it => {
+  const pmOf = (it) => {
     const desc = `${esc(it.desc || '')} · ${fmtDate(it.ts)} ${fmtTime(it.ts)}` + (it.kind === 'photo' ? ' · ' + esc(fileName(it, project)) : '') + (it.sig && it.sig.ref ? ' · ' + esc(sigShort(it.sig)) : '');
     if (it.kind === 'measure') {
       const coords = it.pts.map(c).concat(it.closed ? [c(it.pts[0])] : []).join(' ');
@@ -1725,7 +1795,10 @@ function kmlOf(list, project) {
       return `<Placemark><name>${label(it)} ${esc(it.desc)}</name><description>${desc} · ${fmtLen(it.len)}${it.area !== null ? ' · ' + fmtArea(it.area) : ''} (estimación GPS)</description><styleUrl>#med</styleUrl>${geo}</Placemark>`;
     }
     return `<Placemark><name>${label(it)}</name><description>${desc}</description><styleUrl>#${it.kind === 'point' ? 'pto' : 'foto'}</styleUrl><Point><coordinates>${c(it.pos)}</coordinates></Point></Placemark>`;
-  }).join('\n');
+  };
+  const geo = list.filter(i => i.pos || (i.kind === 'measure' && i.pts && i.pts.length));
+  const gs = groupsOf(geo);
+  const pm = gs.length ? gs.map(g => `<Folder><name>${esc(groupTitle(project, g))}</name>\n${g.items.map(pmOf).join('\n')}\n</Folder>`).join('\n') : geo.map(pmOf).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(project.name)}</name>
 <Style id="foto"><IconStyle><color>ff1b6a10</color></IconStyle></Style>
@@ -1782,7 +1855,9 @@ function fichaRows(project, list) {
   const dates = list.map(i => i.ts);
   if (dates.length) { const a = fmtDate(Math.min(...dates)), b = fmtDate(Math.max(...dates)); rows.push(['Fecha de la visita', a === b ? a : `${a} a ${b}`]); }
   const recs = recintosOf(list);
-  if (recs.length) rows.push(['Recintos SIGPAC', recs.length === 1 ? recs[0].ref : `${recs.length} recintos (ver tabla)`]);
+  if (recs.length) rows.push(['Recintos SIGPAC', recs.length === 1 ? refTxt(recs[0].ref) : `${recs.length} recintos (ver tabla)`]);
+  const gs = groupsOf(list);
+  if (gs.length) rows.push(['Fotos agrupadas por', `${GROUPS[project.group].replace(/^\w/, c => c.toLowerCase())} (${gs.length} grupo${gs.length === 1 ? '' : 's'})`]);
   rows.push(['Fotografías', String(photos.length)]);
   if (points.length) rows.push(['Puntos marcados', String(points.length)]);
   if (meas.length) rows.push(['Medidas', String(meas.length)]);
@@ -1803,7 +1878,7 @@ function recintosOf(list) {
 function recintoRows(list) {
   const dec = (v) => v === null || v === undefined || v === '' ? '' : String(v).replace('.', ',');
   const rows = [['Recinto SIGPAC', 'Uso', 'Superficie', 'Pend. %', 'Coef. regadío', 'Incid.', 'Fotos y puntos']];
-  recintosOf(list).forEach(r => rows.push([r.ref, r.uso, fmtHa(r.sup), dec(r.pend), dec(r.reg), r.inc || '', r.items.join(', ')]));
+  recintosOf(list).forEach(r => rows.push([refTxt(r.ref), r.uso, fmtHa(r.sup), dec(r.pend), dec(r.reg), r.inc || '', r.items.join(', ')]));
   return rows;
 }
 // Tablas adicionales del informe (iguales en Word y PDF). w = anchos relativos.
@@ -1898,7 +1973,8 @@ async function buildDocx(project, list, opt, progress) {
   if (project.notes) { body += wP(wRun('Notas', { b: true, color: '1C1C1C' }), { before: 240, after: 60 }); body += wP(wRun(project.notes)); }
   // Fotos
   const per = perPage;
-  const cellW = per === 4 ? 8.3 : usableW, maxH = per === 1 ? 19.5 : per === 2 ? 10.3 : 8.6;
+  const grouped = photos.some(p => p._g);
+  const cellW = per === 4 ? 8.3 : usableW, maxH = per === 1 ? (grouped ? 18.3 : 19.5) : per === 2 ? (grouped ? 9.6 : 10.3) : (grouped ? 8.0 : 8.6);
   let n = 0;
   for (let i = 0; i < photos.length; i++) {
     progress(`Preparando foto ${i + 1} de ${photos.length} para el Word…`);
@@ -1914,10 +1990,19 @@ async function buildDocx(project, list, opt, progress) {
   const capP = (it, idx) => wP(wRun(`Foto ${idx}. `, { b: true, color: '1C1C1C', sz: 19 }) + wRun(it.desc || 'Sin descripción', { sz: 19 }), { after: 0, align: 'center' }) +
                            wP(wRun(captionOf(it), { sz: 16, color: '5A554A' }), { after: it.sig && it.sig.ref ? 0 : 160, align: 'center' }) +
                            (it.sig && it.sig.ref ? wP(wRun(sigShort(it.sig), { sz: 16, color: '5A554A' }), { after: 160, align: 'center' }) : '');
+  const gHead = (it) => wP(wRun(groupTitle(project, it._g), { b: true, sz: 22, color: 'FFFFFF' }), { after: 0, before: 0 }).replace('<w:pPr>', '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="1C1C1C"/>')
+    + wP(wRun(groupInfo(project, groupsOf(photos).find(g => g.key === it._g.key)), { sz: 16, color: '5A554A' }), { before: 40, after: 120, keep: true });
+  const isNewG = (i) => photos[i]._g && (i === 0 || photos[i - 1]._g.key !== photos[i]._g.key);
   if (per === 4) {
-    for (let i = 0; i < photos.length; i += 4) {
-      const grp = photos.slice(i, i + 4);
+    const chunks = [];
+    for (let i = 0; i < photos.length;) {
+      let j = i + 1; while (j < photos.length && j - i < 4 && !isNewG(j)) j++;
+      chunks.push([i, j]); i = j;
+    }
+    for (const [i, end] of chunks) {
+      const grp = photos.slice(i, end);
       body += wP(i === 0 ? wRun('Reportaje fotográfico', { b: true, sz: 26, color: '1C1C1C' }) : '', { pb: true, after: 120 });
+      if (isNewG(i)) body += gHead(photos[i]);
       let rows = '';
       for (let j = 0; j < grp.length; j += 2) {
         rows += '<w:tr>' + [grp[j], grp[j + 1]].map((it, k) => `<w:tc><w:tcPr><w:tcW w:w="4819" w:type="dxa"/></w:tcPr>${it ? wP(it._img, { align: 'center', after: 60 }) + capP(it, i + j + k + 1) : wP('')}</w:tc>`).join('') + '</w:tr>';
@@ -1925,10 +2010,15 @@ async function buildDocx(project, list, opt, progress) {
       body += `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4819"/><w:gridCol w:w="4819"/></w:tblGrid>${rows}</w:tbl>`;
     }
   } else {
+    let slot = 0;
     photos.forEach((it, i) => {
-      const newPage = i % per === 0;
+      const ng = isNewG(i);
+      if (ng) slot = 0;
+      const newPage = slot === 0;
+      slot = (slot + 1) % per;
       if (newPage && i === 0) body += wP(wRun('Reportaje fotográfico', { b: true, sz: 26, color: '1C1C1C' }), { pb: true, after: 160 });
-      body += wP(it._img, { align: 'center', after: 60, pb: newPage && i > 0, keep: true });
+      if (ng) body += (i > 0 ? wP('', { pb: true, after: 0 }) : '') + gHead(it);
+      body += wP(it._img, { align: 'center', after: 60, pb: newPage && i > 0 && !ng, keep: true });
       body += capP(it, i + 1);
     });
   }
@@ -1937,7 +2027,7 @@ async function buildDocx(project, list, opt, progress) {
     body += wP(wRun('Puntos y medidas', { b: true, sz: 26, color: '1C1C1C' }), { pb: true, after: 160 });
     if (points.length) {
       const rows = [['Nº', 'Nota', 'X UTM', 'Y UTM', 'Recinto SIGPAC', 'Fecha']];
-      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? p.sig.ref : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
+      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? refTxt(p.sig.ref) : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
       body += wTable(rows, [600, 2738, 1300, 1400, 2200, 1400], true);
     }
     if (meas.length) {
@@ -2055,17 +2145,32 @@ async function buildPdf(project, list, opt, progress) {
   // Fotos
   const per = perPage;
   const cellW = per === 4 ? (W - 6) / 2 : W, imgMax = per === 1 ? 200 : per === 2 ? 100 : 92;
-  const cellH = per === 1 ? 257 : per === 2 ? 125 : 125;
+  const pgs = groupsOf(photos);
+  let slot = 0, pageTop = M, cellH = 0, imgH = imgMax;
   for (let i = 0; i < photos.length; i++) {
     progress(`Preparando foto ${i + 1} de ${photos.length} para el PDF…`);
     const it = photos[i];
-    const slot = i % per;
-    if (slot === 0) { newPage(); if (i === 0) { para('Reportaje fotográfico', 14, { bold: true, after: 3 }); } }
-    const top = (per === 4 ? M + Math.floor(slot / 2) * cellH : M + slot * cellH) + (i < per ? 9 : 0);
+    const ng = it._g && (i === 0 || photos[i - 1]._g.key !== it._g.key);
+    if (ng) slot = 0;
+    if (slot === 0) {
+      newPage();
+      if (i === 0) para('Reportaje fotográfico', 14, { bold: true, after: 3 });
+      if (ng) {
+        doc.setFillColor(...ink); doc.rect(M, y, W, 8, 'F');
+        font(10.5, true, [255, 255, 255]); doc.text(doc.splitTextToSize(groupTitle(project, it._g), W - 6)[0], M + 3, y + 5.5); y += 9.5;
+        para(groupInfo(project, pgs.find(g => g.key === it._g.key)), 8, { col: grey, after: 3 });
+      }
+      pageTop = y;
+      const rowsN = per === 4 ? 2 : per;
+      cellH = (BOTTOM - pageTop) / rowsN;
+      imgH = Math.min(imgMax, cellH - 20);
+    }
+    const top = per === 4 ? pageTop + Math.floor(slot / 2) * cellH : pageTop + slot * cellH;
     const left = per === 4 ? M + (slot % 2) * (cellW + 6) : M;
+    slot = (slot + 1) % per;
     const r = await renderPhoto(it, project, Object.assign({}, opt, { maxSide: per === 1 ? 2000 : 1500, q: 0.82 }));
     let w = cellW, h = w * r.h / r.w;
-    if (h > imgMax) { h = imgMax; w = h * r.w / r.h; }
+    if (h > imgH) { h = imgH; w = h * r.w / r.h; }
     doc.addImage(await blobToDataURL(r.blob), 'JPEG', left + (cellW - w) / 2, top, w, h, undefined, 'FAST');
     let cy = top + h + 4.5;
     const cx = left + cellW / 2;
@@ -2082,7 +2187,7 @@ async function buildPdf(project, list, opt, progress) {
     newPage(); heading('Puntos y medidas');
     if (points.length) {
       const rows = [['Nº', 'Nota', 'X UTM', 'Y UTM', 'Recinto SIGPAC', 'Fecha']];
-      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? p.sig.ref : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
+      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? refTxt(p.sig.ref) : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
       table(rows, [10, 52, 20, 22, 40, 26], true);
     }
     if (meas.length) {
@@ -2135,6 +2240,7 @@ async function openExport() {
   $('exp-progress').textContent = ''; $('exp-ready').classList.remove('on'); prepared = null;
   document.querySelectorAll('#exp-per button').forEach(b => b.classList.toggle('on', +b.dataset.n === perPage));
   $('exp-meteo').checked = false;
+  renderGroupChoice(l);
   $('exp-wk').style.display = IS_ANDROID ? '' : 'none';
   if (IS_ANDROID) $('exp-zip').innerHTML = '<strong>Paquete completo (fotos a máxima calidad)</strong><span>Informe PDF, fotos a máxima calidad y listado, para guardarlos en Drive desde el menú de compartir. Marca «originales limpias» si quieres poder comprobar las huellas.</span>';
   if (IS_ANDROID) $('exp-mail').innerHTML = '<strong>Enviar por correo o WhatsApp</strong><span>El informe PDF, las fotos comprimidas y el listado, adjuntos de una vez desde el menú de compartir.</span>';
@@ -2144,6 +2250,25 @@ async function openExport() {
 }
 document.querySelectorAll('#exp-per button').forEach(b => b.addEventListener('click', () => {
   perPage = +b.dataset.n; document.querySelectorAll('#exp-per button').forEach(x => x.classList.toggle('on', x === b));
+}));
+function renderGroupChoice(items) {
+  const mode = current.group || '';
+  document.querySelectorAll('#exp-group button').forEach(b => b.classList.toggle('on', b.dataset.g === mode));
+  const t = $('exp-group-txt');
+  if (!GROUPS[mode]) { t.textContent = 'Todas las fotos juntas, como hasta ahora.'; return; }
+  const photos = applyGroups(items.slice(), current).filter(i => i.kind === 'photo');
+  const gs = groupsOf(photos), pend = mode !== 'finca' ? photos.filter(p => !(p.sig && p.sig.ref) && p.pos && !(p.sig && p.sig.none)).length : 0;
+  const real = gs.filter(g => g.key !== '~');
+  let txt = real.length ? `${real.length} grupo${real.length === 1 ? '' : 's'}: ` + real.slice(0, 4).map(g => `${g.name} (${g.items.length})`).join(', ') + (real.length > 4 ? '…' : '') + '.' : '';
+  const none = gs.find(g => g.key === '~');
+  if (none) txt += ` ${none.items.length} foto${none.items.length === 1 ? '' : 's'} ${mode === 'finca' ? 'sin finca: pónsela tocando la foto en la galería' : 'sin referencia SIGPAC'}.`;
+  if (pend) txt += ` ${pend} todavía sin consultar en el SIGPAC: se consultan al exportar.`;
+  txt += ' Cada grupo sale en su carpeta del ZIP, con su apartado en el informe y su código delante del nombre de cada foto.';
+  t.textContent = txt.trim();
+}
+document.querySelectorAll('#exp-group button').forEach(b => b.addEventListener('click', async () => {
+  current.group = b.dataset.g; await dbPut('projects', current);
+  renderGroupChoice(await itemsOf(current.id));
 }));
 function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zip', 'exp-wk', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
 async function markExported() { current.exportedAt = Date.now(); await dbPut('projects', current); }
@@ -2208,7 +2333,7 @@ $('exp-mail').addEventListener('click', async () => {
     }
     for (let i = 0; i < photos.length; i++) {
       prog(`Comprimiendo foto ${i + 1} de ${photos.length}…`);
-      zip.file('fotos/' + fileName(photos[i], current), (await renderPhoto(photos[i], current, Object.assign({}, opt, { maxSide: 1600, q: 0.8 }))).blob);
+      zip.file(zipPath(photos[i], current), (await renderPhoto(photos[i], current, Object.assign({}, opt, { maxSide: 1600, q: 0.8 }))).blob);
     }
     zip.file(`${projSlug(current)}_informe.pdf`, await buildPdf(current, list, opt, prog));
     zip.file(`${projSlug(current)}_informe.docx`, await buildDocx(current, list, opt, prog));
@@ -2252,8 +2377,8 @@ $('exp-zip').addEventListener('click', async () => {
     for (let i = 0; i < photos.length; i++) {
       prog(`Preparando foto ${i + 1} de ${photos.length}…`);
       const ph = photos[i];
-      zip.file('fotos/' + fileName(ph, current), (await renderPhoto(ph, current, opt)).blob);
-      if (orig) zip.file('originales/' + fileName(ph, current), (await renderPhoto(ph, current, { box: false, marks: false })).blob);
+      zip.file(zipPath(ph, current), (await renderPhoto(ph, current, opt)).blob);
+      if (orig) zip.file('originales/' + (ph._g ? ph._g.slug + '/' : '') + fileName(ph, current), (await renderPhoto(ph, current, { box: false, marks: false })).blob);
     }
     zip.file(`${projSlug(current)}_informe.pdf`, await buildPdf(current, list, opt, prog));
     zip.file(`${projSlug(current)}_informe.docx`, await buildDocx(current, list, opt, prog));
@@ -2283,7 +2408,7 @@ $('exp-wk').addEventListener('click', async () => {
   setBusy(false);
 });
 $('exp-photos').addEventListener('click', async () => {
-  const list = (await orderedItems(current.id)).filter(i => i.kind === 'photo');
+  const list = applyGroups(await orderedItems(current.id), current).filter(i => i.kind === 'photo');
   if (!list.length) return toast('El proyecto no tiene fotos');
   setBusy(true); $('exp-ready').classList.remove('on');
   try {
