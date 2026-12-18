@@ -85,6 +85,16 @@
   .compass { display:flex; align-items:center; gap:10px; font-size:14px; color:#EAD9A0; }
   .compass button { height:32px; padding:0 10px; border-radius:8px; border:1px solid #7A6A3E; background:transparent; color:#fff; font-size:13px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .sig { font-size:13px; color:#E6C65C; line-height:1.35; }
+  .sig small { color:#BFB49A; font-size:12px; }
+  .accwarn { display:none; background:#5C1F1F; color:#fff; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.35; margin-top:8px; }
+  .accwarn.on { display:block; }
+  .adv { margin-top:12px; background:#262420; border-radius:12px; padding:10px 12px; }
+  .adv .h { display:flex; justify-content:space-between; font-size:13px; color:#EAD9A0; margin-bottom:6px; }
+  .adv .h b { color:#E6C65C; }
+  .achip { height:30px; padding:0 10px; border-radius:15px; font-size:13px; border:1px dashed #C9A227; background:transparent; color:#F1E3B6; margin:0 6px 6px 0; }
+  .achip.done { border:1px solid #3B6D11; background:#27500A; color:#EAF3DE; }
+  .advbox { background:#FFF6DC; border:1px solid #E6C65C; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.45; color:#5C4A0B; margin-bottom:12px; }
   .chip { height:34px; padding:0 12px; border-radius:17px; border:1px solid #7A6A3E; background:transparent; color:#fff; font-size:14px; }
   .tools { display:flex; gap:8px; margin-top:16px; }
   .tools button { flex:1; height:46px; border-radius:12px; border:1px solid #7A6A3E; background:transparent; color:#fff; font-size:14px; font-weight:bold; }
@@ -233,6 +243,7 @@
       <div class="row"><span style="font-size:12px;color:#EAD9A0">UTM ETRS89 · H<span id="cap-zone">30</span></span><span class="acc" id="cap-acc">Buscando GPS…</span></div>
       <div class="utm" id="cap-utm">X — · Y —</div>
       <div class="ll" id="cap-ll">Esperando posición. Sin GPS la foto se hace igual, sin cajetín.</div>
+      <div class="sig" id="cap-sig"></div>
       <div class="compass" id="cap-compass">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#7A6A3E" stroke-width="2"/><path id="cap-needle" d="M15 4 L18.5 15 L15 13 L11.5 15 Z" fill="#E6C65C"/></svg>
         <span id="cap-head">Orientación: —</span>
@@ -240,10 +251,12 @@
       </div>
     </div>
 
+    <div class="accwarn" id="cap-accwarn"></div>
     <label class="f" for="cap-desc">Descripción (teclea o dicta con el micrófono del teclado)</label>
     <input class="txt" id="cap-desc" list="hist" placeholder="Ej.: fachada derecha" autocomplete="off" enterkeyhint="done">
     <datalist id="hist"></datalist>
     <div class="chips" id="cap-chips"></div>
+    <div class="adv" id="cap-adv" style="display:none"></div>
 
     <div class="tools">
       <button id="cap-point">Marcar punto sin foto</button>
@@ -340,12 +353,14 @@
       <span class="muted">Las fotos marcadas «sin cajetín» o sin posición GPS salen siempre sin él.</span>
     </div>
     <div class="box">
-      <strong>Word: fotos por página</strong>
+      <strong>Informe (PDF y Word): fotos por página</strong>
       <div class="seg" id="exp-per"><button data-n="1">1</button><button data-n="2" class="on">2</button><button data-n="4">4</button></div>
     </div>
-    <button class="opt main" id="exp-word"><strong>Informe Word (.docx)</strong><span>Portada con la ficha, fotos con su pie (descripción, coordenadas, fecha y orientación) y tablas de puntos y medidas.</span></button>
-    <button class="opt main" id="exp-mail"><strong>ZIP para enviar por correo</strong><span>Fotos comprimidas (más ligeras), el informe Word y el listado de fotos en un solo archivo. Al pulsar «Compartir» eliges Correo, Gmail, Outlook o WhatsApp.</span></button>
-    <button class="opt" id="exp-zip"><strong>Paquete completo (.zip, fotos a máxima calidad)</strong><span>Fotos, Word, listado CSV y mapa KML (fotos, puntos y medidas) para Google Earth o QGIS.</span></button>
+    <div class="advbox" id="exp-adv" style="display:none"></div>
+    <button class="opt main" id="exp-pdf"><strong>Informe PDF para enviar</strong><span>El reportaje en PDF: no se puede modificar y se envía directamente por Gmail, Outlook o WhatsApp, también desde Android.</span></button>
+    <button class="opt main" id="exp-word"><strong>Informe Word (.docx)</strong><span>El mismo reportaje en Word, para retocarlo antes de enviarlo.</span></button>
+    <button class="opt main" id="exp-mail"><strong>ZIP para enviar por correo</strong><span>Fotos comprimidas (más ligeras), el informe en PDF y en Word y el listado de fotos en un solo archivo. Al pulsar «Compartir» eliges Correo, Gmail, Outlook o WhatsApp.</span></button>
+    <button class="opt" id="exp-zip"><strong>Paquete completo (.zip, fotos a máxima calidad)</strong><span>Fotos, informe PDF y Word, listado CSV y mapa KML (fotos, puntos y medidas) para Google Earth o QGIS. Marca «originales limpias» si quieres poder comprobar las huellas de integridad.</span></button>
     <button class="opt" id="exp-photos"><strong>Guardar en el móvil</strong><span>iPhone: se abre Compartir y pulsas «Guardar imágenes». Android: las fotos se guardan en Descargas y las ves en la Galería o en Google Fotos (carpeta Download).</span></button>
     <button class="opt" id="exp-csv"><strong>Solo el listado (CSV)</strong><span>Relación de fotos, puntos y medidas.</span></button>
     <div class="progress" id="exp-progress"></div>
@@ -382,16 +397,30 @@
       <option value="auto">Automático según la longitud</option>
     </select>
 
-    <h2 style="margin-top:24px">Etiquetas rápidas</h2>
+    <h2 style="margin-top:24px">Firmante de los informes</h2>
+    <p class="muted" style="margin-top:0">Sale en la portada y al final del PDF y del Word. Si lo dejas vacío, el informe sale a nombre de «AVA-ASAJA · Departamento Técnico».</p>
+    <label class="f" for="set-fname">Nombre y apellidos</label>
+    <input class="txt" id="set-fname" autocomplete="name">
+    <label class="f" for="set-ftit">Titulación</label>
+    <input class="txt" id="set-ftit" placeholder="Ej.: Ingeniero técnico agrícola">
+    <label class="f" for="set-fcol">Nº de colegiado (opcional)</label>
+    <input class="txt" id="set-fcol">
+    <label class="f" for="set-fofi">Oficina</label>
+    <input class="txt" id="set-fofi" placeholder="Ej.: AVA-ASAJA Valencia">
+
+    <h2 style="margin-top:24px">Etiquetas rápidas y fotos aconsejadas</h2>
     <label class="f" for="set-type">Tipo de proyecto</label>
     <select id="set-type"></select>
     <label class="f" for="set-tags">Una etiqueta por línea</label>
     <textarea id="set-tags" style="min-height:160px"></textarea>
+    <label class="f" for="set-adv">Fotos aconsejadas para este tipo (una por línea)</label>
+    <textarea id="set-adv" style="min-height:110px"></textarea>
+    <p class="muted" style="margin:6px 0 0">Son un consejo: la app recuerda cuáles faltan, pero deja exportar igual. Una foto cuenta como hecha si su descripción contiene ese texto.</p>
     <div style="height:12px"></div>
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.3 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v1.5 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -444,50 +473,40 @@
 'use strict';
 /* ================= CONFIGURACIÓN ================= */
 const TYPES = {
-  cos:  { name: 'Valoración de cosecha', short: 'Cosecha', abbr: 'VC', color: '#8C6D0A',
-          tags: ['Vista general de la parcela','Cultivo','Variedad','Estado del fruto','Calibre','Árbol tipo','Muestreo','Daño en fruto','Plagas o enfermedades','Riego','Aforo'] },
-  per:  { name: 'Peritación', short: 'Peritaciones', abbr: 'PE', color: '#1C1C1C',
-          tags: ['Vista general','Daño','Detalle del daño','Granizo','Helada','Inundación','Viento','Cultivo afectado','Infraestructura dañada','Maquinaria','Referencia de escala','Lindero'] },
-  inf:  { name: 'Informe de campo', short: 'Informes', abbr: 'IC', color: '#6B5310',
-          tags: ['Vista general','Parcela','Cultivo','Estado vegetativo','Plagas','Riego','Instalaciones','Incidencia','Detalle'] },
-  sin:  { name: 'Siniestro de seguro', short: 'Siniestros', abbr: 'SI', color: '#5C1F1F',
-          tags: ['Vista general','Daño','Detalle del daño','Causa del siniestro','Cultivo afectado','Superficie afectada','Infraestructura dañada','Referencia de escala','Póliza o cartel','Lindero'] },
-  pla:  { name: 'Informe de plantación', short: 'Plantaciones', abbr: 'PL', color: '#55702F',
-          tags: ['Vista general','Marco de plantación','Variedad','Patrón','Edad de la plantación','Estado vegetativo','Riego','Espaldera o tutores','Lindero','Detalle'] },
-  afo:  { name: 'Aforo de cosecha', short: 'Aforos', abbr: 'AF', color: '#7A5A0A',
-          tags: ['Vista general','Árbol o cepa tipo','Muestreo','Frutos por árbol','Racimos','Calibre','Estado del fruto','Daños','Detalle'] },
-  rega: { name: 'Explotación ganadera (REGA)', short: 'REGA', abbr: 'RG', color: '#A07D10',
-          tags: ['Vista general','Cartel código REGA','Naves','Alojamientos','Animales','Vado sanitario','Pediluvio','Vallado perimetral','Estercolero','Balsa de purines','Contenedor de cadáveres','Silos','Comederos','Bebederos','Almacén'] },
   su:   { name: 'Solicitud única (PAC)', short: 'SU', abbr: 'SU', color: '#3A3A3A',
-          tags: ['Recinto','Cultivo','Pasto','Animales pastando','Lindero','Árboles','Elemento del paisaje','Superficie no agraria','Labor realizada','Vista general'] },
-  rec:  { name: 'Preparación de recurso', short: 'Recursos', abbr: 'RE', color: '#7A6420',
-          tags: ['Estado del recinto','Cultivo','Pasto','Acceso','Lindero','Infraestructura','Elemento discutido','Detalle','Vista general'] },
-  tas:  { name: 'Tasación', short: 'Tasaciones', abbr: 'TA', color: '#9A7B1C',
-          tags: ['Vista general','Fachada','Nave','Interior','Instalaciones','Maquinaria','Cultivo','Plantación','Riego','Estado de conservación','Detalle'] },
-  finca:{ name: 'Finca / explotación', short: 'Fincas', abbr: 'FI', color: '#4A4031',
-          tags: ['Vista general','Parcela','Cultivo','Nave','Maquinaria','Balsa','Riego','Camino de acceso','Lindero'] },
+          tags: ['Vista general','Cultivo declarado','Esquina / linde','Cubierta vegetal','Pastoreo','Animales pastando','Barbecho','Elemento del paisaje','Superficie no agraria','Labor realizada'] },
+  sig:  { name: 'Alegación SIGPAC', short: 'SIGPAC', abbr: 'SG', color: '#55702F',
+          tags: ['Vista general','Uso real','Matorral','Roquedo','Pasto','Arbolado','Construcción','Camino','Acceso al recinto','Pendiente','Esquina / linde'] },
+  rec:  { name: 'Recurso o alegación', short: 'Recursos', abbr: 'RE', color: '#7A6420',
+          tags: ['Vista general','Hecho alegado','Estado actual','Comparativa','Cultivo','Pasto','Acceso','Esquina / linde','Infraestructura','Detalle'] },
+  inv:  { name: 'Inversiones y ayudas', short: 'Inversiones', abbr: 'IN', color: '#8C6D0A',
+          tags: ['Estado previo','Vista general','Obra en curso','Obra terminada','Máquina','Placa y nº de serie','Instalación','Plantación','Riego','Cartel de publicidad FEADER','Detalle'] },
+  sin:  { name: 'Daños y siniestros', short: 'Daños', abbr: 'DS', color: '#5C1F1F',
+          tags: ['Vista general','Daño en detalle','Causa del daño','Granizo','Helada','Inundación','Viento','Fauna / rastros','Cultivo afectado','Infraestructura dañada','Árbol tipo','Referencia de escala','Póliza o cartel'] },
+  afo:  { name: 'Aforo y valoración de cosecha', short: 'Aforos', abbr: 'AF', color: '#7A5A0A',
+          tags: ['Vista general','Árbol o cepa tipo','Muestreo','Frutos por árbol','Racimos','Calibre','Variedad','Estado del fruto','Daño en fruto','Detalle'] },
+  rega: { name: 'Explotación ganadera (REGA)', short: 'REGA', abbr: 'RG', color: '#A07D10',
+          tags: ['Vista general','Cartel código REGA','Instalaciones','Naves','Animales','Bebederos y comederos','Vallado','Vado sanitario','Pediluvio','Estercolero','Balsa de purines','Lazareto','Contenedor de cadáveres','Silos'] },
+  inf:  { name: 'Informe técnico', short: 'Informes', abbr: 'IT', color: '#6B5310',
+          tags: ['Vista general','Parcela','Cultivo','Plantación','Marco de plantación','Estado vegetativo','Riego','Construcciones','Maquinaria','Esquina / linde','Detalle'] },
   otro: { name: 'Otro', short: 'Otros', abbr: '··', color: '#5A554A', tags: ['Vista general','Detalle','Acceso'] }
 };
+// Tipos de versiones anteriores y a qué tipo nuevo pasan
+const OLD_TYPES = { per: 'sin', cos: 'afo', pla: 'inf', tas: 'inf', finca: 'inf' };
 
 const TYPE_ICONS = {
-  sin:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M12 8v5M12 16.2v.3"/>',
-  pla:'<path d="M12 21v-9"/><path d="M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 14.5c3 0 5-2 5-5-3 0-5 2-5 5z"/><path d="M5 21h14"/>',
-  afo:'<path d="M4 20h16"/><path d="M6.5 20v-6M10.5 20V9M14.5 20v-4M18.5 20V6"/>',
-  cos:'<path d="M12 9c-4-2-8 1-7 6 1 4 4 7 7 6 3 1 6-2 7-6 1-5-3-8-7-6z"/><path d="M12 9c0-2 .5-4 2-5.5M12 7.5C10.5 5 8 5 7 6c1.5 2 3.5 2.5 5 1.5"/>',
-  per:'<circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M7.5 8.5 10 10l-1.5 2 2.5 1"/>',
-  inf:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
-  nz:'<ellipse cx="12" cy="15.5" rx="4.5" ry="3.8"/><circle cx="6.3" cy="10" r="1.8"/><circle cx="9.8" cy="6.4" r="1.8"/><circle cx="14.2" cy="6.4" r="1.8"/><circle cx="17.7" cy="10" r="1.8"/>',
-  coto:'<path d="M12 21c-2 0-3.5-2-3.5-5l-1-3h9l-1 3c0 3-1.5 5-3.5 5z"/><path d="M8 13 5 9 4.5 4M5 9 2 8M6 10.5 7 6M16 13l3-4 .5-5M19 9l3-1M18 10.5 17 6"/>',
-  rega:'<path d="M3 20v-9l6-4 6 4v9"/><path d="M7 20v-5h4v5"/><path d="M17 20V8a2 2 0 0 1 4 0v12"/><path d="M2 20h20"/>',
   su:'<path d="M12 22V5"/><path d="M12 10c-3 0-4-2-4-4 2 0 4 1 4 4zM12 10c3 0 4-2 4-4-2 0-4 1-4 4zM12 15c-3 0-4-2-4-4 2 0 4 1 4 4zM12 15c3 0 4-2 4-4-2 0-4 1-4 4z"/>',
+  sig:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
   rec:'<path d="M12 3v17M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z"/>',
-  finca:'<path d="M2 20h20"/><path d="M8 20v-5"/><circle cx="8" cy="10" r="4"/><path d="M14 17h8M15 14h6"/>',
-  val:'<path d="M7 15a4 4 0 0 1-.5-8 5 5 0 0 1 9.6-1.4A3.6 3.6 0 1 1 17 15H7z"/><path d="M8 18.5v1M12 18v1M16 18.5v1M10 21.5v.5M14 21.5v.5"/>',
-  tas:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="M10 13l4-4M12 15l3-3"/>',
+  inv:'<circle cx="7" cy="17" r="3.2"/><circle cx="18" cy="18" r="2.2"/><path d="M4.5 14V8h6l2 6h7.5v4"/><path d="M10.2 17h5.6M6 8V5M14 14V9h3"/>',
+  sin:'<path d="M7 14a4 4 0 0 1-.5-8 5 5 0 0 1 9.6-1.4A3.6 3.6 0 1 1 17 14H7z"/><path d="M11 14l-2 4h3l-2 4"/><path d="M15.5 16.5v1M7 17v1"/>',
+  afo:'<path d="M4 20h16"/><path d="M6.5 20v-6M10.5 20V9M14.5 20v-4M18.5 20V6"/>',
+  rega:'<path d="M3 20v-9l6-4 6 4v9"/><path d="M7 20v-5h4v5"/><path d="M17 20V8a2 2 0 0 1 4 0v12"/><path d="M2 20h20"/>',
+  inf:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
   otro:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'
 };
-const TILE_ORDER = ['cos','afo','per','sin','inf','pla','tas','rega','su','rec','finca','otro'];
-const TILE_NAME = { sin:'Siniestro de seguro', pla:'Informe de plantación', afo:'Aforo de cosecha', cos:'Valoración de cosecha', per:'Peritación', inf:'Informe de campo', rega:'REGA', su:'Solicitud única', rec:'Recurso', tas:'Tasación', finca:'Finca', otro:'Otro' };
+const TILE_ORDER = ['su','sig','rec','inv','sin','afo','rega','inf','otro'];
+const TILE_NAME = { su:'Solicitud única', sig:'Alegación SIGPAC', rec:'Recurso o alegación', inv:'Inversiones y ayudas', sin:'Daños y siniestros', afo:'Aforo y valoración', rega:'REGA', inf:'Informe técnico', otro:'Otro' };
 function typeSvg(k, size = 26, color = '#fff', sw = 1.8) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_ICONS[k] || TYPE_ICONS.otro}</svg>`; }
 
 /* ================= BASE DE DATOS ================= */
@@ -531,7 +550,7 @@ async function orderedItems(pid) {
 }
 
 /* ================= ESTADO ================= */
-let settings = { descInBox: false, zone: '30', tags: {} };
+let settings = { descInBox: false, zone: '30', tags: {}, adv: {}, firm: {} };
 let history = {};
 let current = null;
 let fix = null, watchId = null;
@@ -553,6 +572,24 @@ function toast(msg, ms = 2600) {
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pad3(n) { return String(n).padStart(3, '0'); }
+// Fotos aconsejadas por tipo de proyecto (solo un recordatorio)
+const ADVICE = {
+  su: ['Vista general','Cultivo declarado','Esquina / linde'],
+  sig: ['Vista general','Uso real','Acceso al recinto'],
+  rec: ['Vista general','Hecho alegado','Estado actual'],
+  inv: ['Estado previo','Vista general','Placa y nº de serie','Cartel de publicidad FEADER'],
+  sin: ['Vista general','Daño en detalle','Referencia de escala'],
+  afo: ['Vista general','Árbol o cepa tipo','Muestreo'],
+  rega: ['Cartel código REGA','Vista general','Vado sanitario','Contenedor de cadáveres'],
+  inf: ['Vista general'],
+  otro: []
+};
+function advFor(type) { return (settings.adv && settings.adv[type]) || ADVICE[type] || []; }
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+function advStatus(type, items) {
+  const descs = items.filter(i => i.kind === 'photo').map(i => norm(i.desc));
+  return advFor(type).map(a => ({ t: a, done: descs.some(d => d.includes(norm(a))) }));
+}
 function tagsFor(type) { return settings.tags[type] || (TYPES[type] || TYPES.otro).tags; }
 function typeOf(p) { return TYPES[p.type] || TYPES.otro; }
 function freeUrls() { urls.splice(0).forEach(u => URL.revokeObjectURL(u)); }
@@ -683,7 +720,7 @@ async function openFicha(mode, id, ret, presetType) {
   const p = mode === 'edit' ? await dbGet('projects', id) : {};
   if (mode === 'edit') current = p;
   $('fi-title').textContent = mode === 'edit' ? p.name : 'Nuevo proyecto';
-  $('fi-name').value = p.name || ''; $('fi-type').value = p.type || presetType || 'cos';
+  $('fi-name').value = p.name || ''; $('fi-type').value = p.type || presetType || 'su';
   $('fi-mun').value = p.mun || ''; $('fi-tit').value = p.tit || ''; $('fi-exp').value = p.exp || ''; $('fi-notes').value = p.notes || '';
   $('fi-del').style.display = mode === 'edit' ? 'block' : 'none';
   $('fi-save').textContent = mode === 'edit' ? 'Guardar ficha' : 'Crear y empezar a fotografiar';
@@ -749,6 +786,10 @@ function showFix() {
   $('cap-acc').textContent = `GPS ±${acc} m`;
   $('cap-acc').className = 'acc ' + (acc <= 10 ? 'ok' : acc <= 30 ? 'mid' : 'bad');
   $('me-gps').textContent = `GPS ±${acc} m`;
+  const w = $('cap-accwarn');
+  if (acc > 30) { w.textContent = `Precisión mala (±${acc} m). Espera unos segundos o sal a cielo abierto antes de hacer la foto.`; w.classList.add('on'); }
+  else w.classList.remove('on');
+  if (acc <= 60) liveSig({ lat: c.latitude, lon: c.longitude });
 }
 function onOrient(e) {
   let h = null;
@@ -773,6 +814,88 @@ async function enableCompass() {
   } catch (e) { toast('No se pudo activar la brújula'); }
 }
 $('cap-compass-on').addEventListener('click', enableCompass);
+
+/* ================= SIGPAC ================= */
+// Servicio oficial de consulta del SIGPAC (FEGA). Devuelve el recinto que contiene el punto.
+let sigCache = [], sigLive = { pos: null, t: 0, busy: false };
+function parseRing(wkt) {
+  const m = String(wkt || '').match(/\(\(+([^()]+)\)/);
+  return m ? m[1].split(',').map(p => p.trim().split(/\s+/).map(Number)) : null;
+}
+function inRing(lon, lat, ring) {
+  let ins = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+function sigOf(d) {
+  return { ref: [d.provincia, d.municipio, d.agregado, d.zona, d.poligono, d.parcela, d.recinto].join('-'), uso: d.uso_sigpac || '',
+           sup: d.superficie, pend: d.pendiente_media, reg: d.coef_regadio, inc: d.incidencias || '', at: Date.now() };
+}
+async function sigpacAt(pos) {
+  if (!pos || pos.lat < 27 || pos.lat > 44.5 || pos.lon < -19 || pos.lon > 5) return null;
+  for (const c of sigCache) if (inRing(pos.lon, pos.lat, c.ring)) return Object.assign({}, c.data, { at: Date.now() });
+  if (navigator.onLine === false) return null;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(`https://sigpac-hubcloud.es/servicioconsultassigpac/query/recinfobypoint/4258/${pos.lon.toFixed(6)}/${pos.lat.toFixed(6)}.json`, { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!Array.isArray(j) || !j.length) return { none: true, at: Date.now() };
+    const data = sigOf(j[0]), ring = parseRing(j[0].wkt);
+    if (ring && ring.length > 2) { sigCache.unshift({ ring, data }); sigCache = sigCache.slice(0, 30); }
+    return data;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+function fmtHa(v) { return v === null || v === undefined || v === '' ? '' : Number(v).toFixed(2).replace('.', ',') + ' ha'; }
+function sigShort(s) { return s && s.ref ? `SIGPAC ${s.ref} · uso ${s.uso}${s.sup !== undefined && s.sup !== null ? ' · ' + fmtHa(s.sup) : ''}` : ''; }
+function sigLine(s) { return s && s.ref ? `${sigShort(s)} (consultado el ${fmtDate(s.at)})` : ''; }
+// Añade la referencia SIGPAC a un elemento guardado (en segundo plano; si no hay cobertura, se completa al exportar)
+async function fillSig(it) {
+  const p = it.kind === 'measure' ? it.pts && it.pts[0] : it.pos;
+  if (!p) return false;
+  const s = await sigpacAt(p);
+  if (!s) return false;
+  it.sig = s.none ? { none: true, at: s.at } : s;
+  await dbPut('photos', it);
+  return true;
+}
+async function liveSig(pos) {
+  if (!$('s-capture').classList.contains('on') || sigLive.busy) return;
+  const moved = !sigLive.pos || Math.hypot((pos.lat - sigLive.pos.lat) * 111320, (pos.lon - sigLive.pos.lon) * 85000) > 15;
+  if (!moved && Date.now() - sigLive.t < 120000) return;
+  sigLive.busy = true; sigLive.pos = pos; sigLive.t = Date.now();
+  const s = await sigpacAt(pos);
+  sigLive.busy = false;
+  $('cap-sig').innerHTML = s && s.ref ? `${esc(sigShort(s))}${s.inc ? ` <small>· incid. ${esc(s.inc)}</small>` : ''}`
+    : s && s.none ? '<small>SIGPAC: fuera de recinto</small>' : '<small>SIGPAC: sin cobertura; se completará al exportar</small>';
+}
+/* ---- Huella de integridad (SHA-256 del archivo original) ---- */
+async function sha256(blob) {
+  try {
+    if (!crypto.subtle) return null;
+    const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return null; }
+}
+// Antes de exportar: completa SIGPAC pendiente y huellas que falten
+async function prepList(progress) {
+  const list = await orderedItems(current.id);
+  const noSig = list.filter(i => !i.sig && (i.pos || (i.kind === 'measure' && i.pts && i.pts.length)));
+  let ok = 0;
+  for (let i = 0; i < noSig.length; i++) {
+    if (navigator.onLine === false) break;
+    progress && progress(`Consultando SIGPAC ${i + 1} de ${noSig.length}…`);
+    if (await fillSig(noSig[i])) ok++; else if (i === 0) break;
+  }
+  for (const it of list) if (it.kind === 'photo' && !it.sha && it.blob) {
+    it.sha = await sha256(it.blob); it.shaLate = true;
+    if (it.sha) await dbPut('photos', it);
+  }
+  return list;
+}
 
 /* ================= ETIQUETAS ================= */
 function cap1(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -808,11 +931,28 @@ async function refreshCaptureInfo() {
   $('cap-gallery').textContent = items.length;
   $('cap-compass-on').style.display = compassOn ? 'none' : '';
   renderChips();
+  renderAdvice(items);
+}
+function renderAdvice(items) {
+  const st = advStatus(current.type, items), box = $('cap-adv');
+  if (!st.length) { box.style.display = 'none'; return; }
+  const done = st.filter(a => a.done).length;
+  box.style.display = '';
+  box.innerHTML = `<div class="h"><span>Fotos aconsejadas</span><b>${done} de ${st.length}</b></div>`;
+  st.forEach(a => {
+    const b = document.createElement('button'); b.className = 'achip' + (a.done ? ' done' : '');
+    b.textContent = (a.done ? '✓ ' : '') + a.t;
+    if (!a.done) b.addEventListener('click', () => { $('cap-desc').value = a.t; });
+    box.appendChild(b);
+  });
 }
 $('cap-gallery').addEventListener('click', () => go('gallery'));
 $('cap-ficha').addEventListener('click', () => openFicha('edit', current.id, 'capture'));
 // Se guarda la posición y la orientación justo al pulsar el disparador
-$('cap-shutter').addEventListener('pointerdown', () => { shot = { pos: fixPos(), heading, t: Date.now() }; });
+$('cap-shutter').addEventListener('pointerdown', () => {
+  shot = { pos: fixPos(), heading, t: Date.now() };
+  if (shot.pos && shot.pos.acc > 30) toast(`Ojo: precisión de ±${Math.round(shot.pos.acc)} m`, 2500);
+});
 
 function loadImage(blob) {
   return new Promise((res, rej) => {
@@ -867,14 +1007,16 @@ $('cap-file').addEventListener('change', async (e) => {
     current.updated = ts;
     const desc = $('cap-desc').value.trim();
     const item = { kind: 'photo', projectId: current.id, n: current.counter, desc, ts, mod: ts, ord: await nextOrd(current.id),
-                   pos, heading: s.heading, blob: file, thumb, w: img.naturalWidth, h: img.naturalHeight, marks: [], noBox: false };
-    await dbPut('photos', item);
+                   pos, heading: s.heading, blob: file, thumb, w: img.naturalWidth, h: img.naturalHeight, marks: [], noBox: false,
+                   sha: await sha256(file) };
+    item.id = await dbPut('photos', item);
     await dbPut('projects', current);
     await learn(desc);
     $('cap-last-img').src = objUrl(thumb);
     $('cap-last-txt').textContent = `Foto ${pad3(current.counter)} guardada · ${desc || 'sin descripción'}` + (pos ? '' : ' · SIN POSICIÓN: irá sin cajetín');
     $('cap-last').style.display = 'flex';
     $('cap-desc').value = '';
+    if (pos) fillSig(item).then(ok => { if (ok && item.sig && item.sig.ref) $('cap-last-txt').textContent += ' · ' + sigShort(item.sig); });
     if (!pos) toast('Foto guardada sin posición GPS. Irá sin cajetín; puedes asignarle posición en la galería.', 5000);
     await refreshCaptureInfo();
   } catch (err) { toast('Error al guardar la foto: ' + err.message, 5000); }
@@ -895,7 +1037,9 @@ $('mp-save').addEventListener('click', async () => {
   const ts = Date.now();
   current.pcounter = (current.pcounter || 0) + 1; current.updated = ts;
   const note = $('mp-note').value.trim();
-  await dbPut('photos', { kind: 'point', projectId: current.id, n: current.pcounter, desc: note, ts, mod: ts, ord: await nextOrd(current.id), pos: pointPos });
+  const pt = { kind: 'point', projectId: current.id, n: current.pcounter, desc: note, ts, mod: ts, ord: await nextOrd(current.id), pos: pointPos };
+  pt.id = await dbPut('photos', pt);
+  fillSig(pt);
   await dbPut('projects', current);
   await learn(note);
   $('m-point').classList.remove('on');
@@ -949,8 +1093,10 @@ $('me-save').addEventListener('click', async () => {
   if (mePts.length < 2) return toast('Hacen falta al menos 2 puntos');
   const closed = $('me-closed').checked && mePts.length >= 3, { len, area } = measureCalc(mePts, closed), ts = Date.now();
   current.mcounter = (current.mcounter || 0) + 1; current.updated = ts;
-  await dbPut('photos', { kind: 'measure', projectId: current.id, n: current.mcounter, desc: $('me-name').value.trim() || (closed ? 'Superficie' : 'Distancia'),
-    ts, mod: ts, ord: await nextOrd(current.id), pts: mePts, closed, len, area, pos: mePts[0] });
+  const mi = { kind: 'measure', projectId: current.id, n: current.mcounter, desc: $('me-name').value.trim() || (closed ? 'Superficie' : 'Distancia'),
+    ts, mod: ts, ord: await nextOrd(current.id), pts: mePts, closed, len, area, pos: mePts[0] };
+  mi.id = await dbPut('photos', mi);
+  fillSig(mi);
   await dbPut('projects', current);
   mePts = [];
   toast(`Medida M${current.mcounter} guardada`);
@@ -1034,6 +1180,9 @@ function fillKv() {
           (it.pos.manual ? ' · posición asignada a mano' : ` · ±${Math.round(it.pos.acc)} m`);
   } else kv += '<span style="color:#9B2C2C">Sin posición GPS: saldrá sin cajetín</span>';
   if (it.heading !== null && it.heading !== undefined) kv += `<br>Orientación: ${fmtHead(it.heading)}`;
+  if (it.sig && it.sig.ref) kv += `<br>${esc(sigLine(it.sig))}`;
+  else if (it.pos && !(it.sig && it.sig.none)) kv += '<br>SIGPAC pendiente: se consultará al exportar';
+  if (it.sha) kv += `<br><span style="font-family:monospace;font-size:11px">Huella ${it.sha.slice(0, 16)}…</span>`;
   if (it.marks && it.marks.length) kv += `<br>${it.marks.length} marca${it.marks.length === 1 ? '' : 's'} dibujada${it.marks.length === 1 ? '' : 's'}`;
   $('mi-kv').innerHTML = kv;
 }
@@ -1059,6 +1208,7 @@ $('mi-pos-prev').addEventListener('click', async () => {
   const prev = list.slice(0, idx).reverse().find(i => i.pos) || list.slice(idx + 1).find(i => i.pos);
   if (!prev) return toast('No hay otra foto con posición en este proyecto');
   editing.pos = Object.assign({}, prev.pos, { manual: true, from: label(prev) });
+  editing.sig = prev.sig || null;
   editing.mod = Date.now(); await dbPut('photos', editing); fillKv();
   toast(`Posición copiada de la foto ${label(prev)}`);
 });
@@ -1067,7 +1217,9 @@ $('mi-pos-utm').addEventListener('click', async () => {
   if (!(x > 100000 && x < 900000 && y > 3000000 && y < 5000000)) return toast('Revisa las coordenadas: X tiene 6 cifras e Y 7 cifras');
   const ll = fromUTM(x, y, 30);
   editing.pos = { lat: ll.lat, lon: ll.lon, acc: 0, alt: null, manual: true };
+  editing.sig = null;
   editing.mod = Date.now(); await dbPut('photos', editing); fillKv();
+  fillSig(editing).then(ok => { if (ok) fillKv(); });
   toast('Coordenadas aplicadas');
 });
 $('mi-annotate').addEventListener('click', () => { $('m-item').classList.remove('on'); openAnnotate(editing); });
@@ -1188,6 +1340,8 @@ function buildExif(ph, project) {
   if (project.exp) comment += ` | Exp. ${project.exp}`;
   if (ph.pos) { const t = utmOf(ph.pos); comment += ` | UTM ETRS89 H${t.zone} X ${t.x} Y ${t.y}` + (ph.pos.manual ? ' (asignada a mano)' : ` | Precisión ±${Math.round(ph.pos.acc)} m`); }
   if (ph.heading !== null && ph.heading !== undefined) comment += ` | Orientación ${fmtHead(ph.heading)}`;
+  if (ph.sig && ph.sig.ref) comment += ` | ${sigLine(ph.sig)}`;
+  if (ph.sha) comment += ` | Huella SHA-256 del original ${ph.sha}`;
   const zeroth = {};
   zeroth[I.ImageDescription] = utf8(title);
   zeroth[I.XPTitle] = ucs2(title);
@@ -1251,7 +1405,7 @@ function exportOpts() { return { box: $('exp-box').checked, marks: $('exp-marks'
 
 function csvOf(list, project) {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora']];
+  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256']];
   for (const it of list) {
     let x = '', y = '', z = '', la = '', lo = '', ac = '';
     if (it.pos) {
@@ -1261,14 +1415,15 @@ function csvOf(list, project) {
     }
     rows.push([label(it), kindName(it), it.desc, it.kind === 'photo' ? fileName(it, project) : '', x, y, z, la, lo, ac,
       fmtHead(it.heading), it.kind === 'measure' ? Math.round(it.len) : '', it.kind === 'measure' && it.area !== null ? Math.round(it.area) : '',
-      fmtDate(it.ts), fmtTime(it.ts)]);
+      fmtDate(it.ts), fmtTime(it.ts), it.sig && it.sig.ref ? it.sig.ref : '', it.sig && it.sig.uso ? it.sig.uso : '',
+      it.sig && it.sig.ref && it.sig.sup !== null && it.sig.sup !== undefined ? String(it.sig.sup).replace('.', ',') : '', it.sha || '']);
   }
   return '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
 function kmlOf(list, project) {
   const c = (p) => `${p.lon.toFixed(7)},${p.lat.toFixed(7)},0`;
   const pm = list.filter(i => i.pos).map(it => {
-    const desc = `${esc(it.desc || '')} · ${fmtDate(it.ts)} ${fmtTime(it.ts)}` + (it.kind === 'photo' ? ' · ' + esc(fileName(it, project)) : '');
+    const desc = `${esc(it.desc || '')} · ${fmtDate(it.ts)} ${fmtTime(it.ts)}` + (it.kind === 'photo' ? ' · ' + esc(fileName(it, project)) : '') + (it.sig && it.sig.ref ? ' · ' + esc(sigShort(it.sig)) : '');
     if (it.kind === 'measure') {
       const coords = it.pts.map(c).concat(it.closed ? [c(it.pts[0])] : []).join(' ');
       const geo = it.closed ? `<Polygon><outerBoundaryIs><LinearRing><coordinates>${coords}</coordinates></LinearRing></outerBoundaryIs></Polygon>` : `<LineString><coordinates>${coords}</coordinates></LineString>`;
@@ -1315,6 +1470,48 @@ function captionOf(it) {
   if (it.heading !== null && it.heading !== undefined) parts.push(`orientación ${fmtHead(it.heading)}`);
   return parts.join(' · ');
 }
+// Datos comunes del informe (Word y PDF)
+function firmOf() { const f = settings.firm || {}; return f.name ? f : null; }
+function firmLines() {
+  const f = firmOf();
+  if (!f) return ['AVA-ASAJA · Departamento Técnico'];
+  return [f.name + (f.tit ? ' · ' + f.tit : ''), [f.col ? 'Col. nº ' + f.col : '', f.ofi || 'AVA-ASAJA · Departamento Técnico'].filter(Boolean).join(' · ')];
+}
+function fichaRows(project, list) {
+  const photos = list.filter(i => i.kind === 'photo'), points = list.filter(i => i.kind === 'point'), meas = list.filter(i => i.kind === 'measure');
+  const rows = [['Tipo de proyecto', typeOf(project).name]];
+  if (project.mun) rows.push(['Municipio', project.mun]);
+  if (project.tit) rows.push(['Titular', project.tit]);
+  if (project.exp) rows.push(['Nº de expediente / póliza / REGA', project.exp]);
+  const dates = list.map(i => i.ts);
+  if (dates.length) { const a = fmtDate(Math.min(...dates)), b = fmtDate(Math.max(...dates)); rows.push(['Fecha de la visita', a === b ? a : `${a} a ${b}`]); }
+  const recs = recintosOf(list);
+  if (recs.length) rows.push(['Recintos SIGPAC', recs.length === 1 ? recs[0].ref : `${recs.length} recintos (ver tabla)`]);
+  rows.push(['Fotografías', String(photos.length)]);
+  if (points.length) rows.push(['Puntos marcados', String(points.length)]);
+  if (meas.length) rows.push(['Medidas', String(meas.length)]);
+  rows.push(['Sistema de referencia', 'ETRS89 · UTM huso ' + (settings.zone === 'auto' ? 'según longitud' : '30')]);
+  rows.push(['Elaborado por', firmLines().join(' · ')]);
+  return rows;
+}
+function recintosOf(list) {
+  const m = new Map(), photos = list.filter(i => i.kind === 'photo');
+  for (const it of list) if (it.sig && it.sig.ref) {
+    if (!m.has(it.sig.ref)) m.set(it.sig.ref, Object.assign({}, it.sig, { items: [] }));
+    m.get(it.sig.ref).items.push(it.kind === 'photo' ? 'Foto ' + (photos.indexOf(it) + 1) : label(it));
+  }
+  return [...m.values()];
+}
+function recintoRows(list) {
+  const dec = (v) => v === null || v === undefined || v === '' ? '' : String(v).replace('.', ',');
+  const rows = [['Recinto SIGPAC', 'Uso', 'Superficie', 'Pend. %', 'Coef. regadío', 'Incid.', 'Fotos y puntos']];
+  recintosOf(list).forEach(r => rows.push([r.ref, r.uso, fmtHa(r.sup), dec(r.pend), dec(r.reg), r.inc || '', r.items.join(', ')]));
+  return rows;
+}
+const SIG_NOTE = 'Recinto SIGPAC: provincia-municipio-agregado-zona-polígono-parcela-recinto. Datos del Servicio de Consultas SIGPAC del FEGA, consultados por coordenadas en la fecha indicada en cada foto. Fuente: FEGA (licencia CC BY 4.0).';
+const SHA_NOTE = 'La huella SHA-256 identifica el archivo original tal como lo guardó el móvil al hacer la foto, sin cajetín ni marcas. Si la imagen original se modifica, la huella cambia. Sirve para comprobar que la foto no se ha retocado después; no acredita la exactitud de la posición GPS, que depende del teléfono. Para comprobarla hay que conservar el original (Paquete completo con «originales limpias»).';
+function longDate(ts) { const d = new Date(ts); return `${d.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]} de ${d.getFullYear()}`; }
+
 async function buildDocx(project, list, opt, progress) {
   const zip = new JSZip();
   const photos = list.filter(i => i.kind === 'photo'), points = list.filter(i => i.kind === 'point'), meas = list.filter(i => i.kind === 'measure');
@@ -1331,17 +1528,7 @@ async function buildDocx(project, list, opt, progress) {
   } catch (e) {}
   body += wP(wRun(project.name, { b: true, sz: 36, color: '1C1C1C' }), { after: 60 });
   body += wP(wRun('Reportaje fotográfico', { sz: 24, color: '8C6D0A' }), { after: 240 });
-  const ficha = [['Tipo de proyecto', typeOf(project).name]];
-  if (project.mun) ficha.push(['Municipio', project.mun]);
-  if (project.tit) ficha.push(['Titular', project.tit]);
-  if (project.exp) ficha.push(['Nº de expediente / póliza / REGA', project.exp]);
-  const dates = list.map(i => i.ts);
-  if (dates.length) { const a = fmtDate(Math.min(...dates)), b = fmtDate(Math.max(...dates)); ficha.push(['Fecha de la visita', a === b ? a : `${a} a ${b}`]); }
-  ficha.push(['Fotografías', String(photos.length)]);
-  if (points.length) ficha.push(['Puntos marcados', String(points.length)]);
-  if (meas.length) ficha.push(['Medidas', String(meas.length)]);
-  ficha.push(['Sistema de referencia', 'ETRS89 · UTM huso ' + (settings.zone === 'auto' ? 'según longitud' : '30')]);
-  body += wTable(ficha, [3600, 6038], false);
+  body += wTable(fichaRows(project, list), [3600, 6038], false);
   if (project.notes) { body += wP(wRun('Notas', { b: true, color: '1C1C1C' }), { before: 240, after: 60 }); body += wP(wRun(project.notes)); }
   // Fotos
   const per = perPage;
@@ -1359,7 +1546,8 @@ async function buildDocx(project, list, opt, progress) {
     it._img = wImg(rid, i + 1, Math.round(w * EMU), Math.round(h * EMU));
   }
   const capP = (it, idx) => wP(wRun(`Foto ${idx}. `, { b: true, color: '1C1C1C', sz: 19 }) + wRun(it.desc || 'Sin descripción', { sz: 19 }), { after: 0, align: 'center' }) +
-                           wP(wRun(captionOf(it), { sz: 16, color: '5A554A' }), { after: 160, align: 'center' });
+                           wP(wRun(captionOf(it), { sz: 16, color: '5A554A' }), { after: it.sig && it.sig.ref ? 0 : 160, align: 'center' }) +
+                           (it.sig && it.sig.ref ? wP(wRun(sigShort(it.sig), { sz: 16, color: '5A554A' }), { after: 160, align: 'center' }) : '');
   if (per === 4) {
     for (let i = 0; i < photos.length; i += 4) {
       const grp = photos.slice(i, i + 4);
@@ -1382,9 +1570,9 @@ async function buildDocx(project, list, opt, progress) {
   if (points.length || meas.length) {
     body += wP(wRun('Puntos y medidas', { b: true, sz: 26, color: '1C1C1C' }), { pb: true, after: 160 });
     if (points.length) {
-      const rows = [['Nº', 'Nota', 'X UTM', 'Y UTM', 'Fecha']];
-      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
-      body += wTable(rows, [700, 4138, 1500, 1500, 1800], true);
+      const rows = [['Nº', 'Nota', 'X UTM', 'Y UTM', 'Recinto SIGPAC', 'Fecha']];
+      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? p.sig.ref : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
+      body += wTable(rows, [600, 2738, 1300, 1400, 2200, 1400], true);
     }
     if (meas.length) {
       body += wP('', { after: 120 });
@@ -1394,6 +1582,23 @@ async function buildDocx(project, list, opt, progress) {
       body += wP(wRun('Medidas estimadas con el GPS del teléfono (error de ±5 m o más por punto). Valores orientativos que no sustituyen a una medición topográfica ni a la superficie SIGPAC.', { sz: 16, i: true, color: '5A554A' }), { before: 80 });
     }
   }
+  const recRows = recintoRows(list);
+  if (recRows.length > 1) {
+    body += wP(wRun('Recintos SIGPAC', { b: true, sz: 26, color: '1C1C1C' }), { pb: true, after: 160 });
+    body += wTable(recRows, [2500, 700, 1100, 800, 900, 800, 2838], true);
+    body += wP(wRun(SIG_NOTE, { sz: 16, i: true, color: '5A554A' }), { before: 80 });
+  }
+  const shaPh = photos.filter(p => p.sha);
+  if (shaPh.length) {
+    body += wP(wRun('Anexo. Huellas de integridad de los originales', { b: true, sz: 26, color: '1C1C1C' }), { pb: recRows.length <= 1, before: recRows.length > 1 ? 360 : 0, after: 120 });
+    body += wP(wRun(SHA_NOTE, { sz: 16, color: '5A554A' }), { after: 120 });
+    const rows = [['Foto', 'Fecha de la toma', 'Huella SHA-256']];
+    shaPh.forEach((p, i) => rows.push([String(photos.indexOf(p) + 1), `${fmtDate(p.ts)} ${fmtTime(p.ts)}` + (p.shaLate ? ' *' : ''), p.sha]));
+    body += wTable(rows, [700, 2000, 6938], true);
+    if (shaPh.some(p => p.shaLate)) body += wP(wRun('* Huella calculada al exportar, porque la foto se hizo con una versión anterior de la app.', { sz: 16, i: true, color: '5A554A' }), { before: 60 });
+  }
+  body += wP(wRun(`${longDate(Date.now())}`, { color: '1C1C1C' }), { before: 480, after: 600 });
+  firmLines().forEach((l, i) => { body += wP(wRun(l, { b: i === 0 }), { after: 0 }); });
   const sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${sect}</w:body></w:document>`;
@@ -1406,11 +1611,144 @@ async function buildDocx(project, list, opt, progress) {
   zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
   zip.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(project.name)}</dc:title><dc:creator>AVA-ASAJA · Departamento Técnico</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(project.name)}</dc:title><dc:creator>${X(firmOf() ? firmOf().name : 'AVA-ASAJA · Departamento Técnico')}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>`);
   zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
   photos.forEach(p => delete p._img);
   return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+/* ---- PDF generado aquí mismo (jsPDF, se carga solo al exportar) ---- */
+function loadJsPDF() {
+  if (window.jspdf) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = 'lib/jspdf.umd.min.js';
+    sc.onload = res; sc.onerror = () => rej(new Error('No se pudo cargar el generador de PDF'));
+    document.head.appendChild(sc);
+  });
+}
+function blobToDataURL(b) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); }); }
+async function buildPdf(project, list, opt, progress) {
+  await loadJsPDF();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const M = 20, W = 210 - 2 * M, BOTTOM = 277;
+  const photos = list.filter(i => i.kind === 'photo'), points = list.filter(i => i.kind === 'point'), meas = list.filter(i => i.kind === 'measure');
+  const grey = [90, 85, 74], ink = [28, 28, 28], gold = [140, 109, 10], line = [201, 162, 39];
+  doc.setProperties({ title: project.name + ' · Reportaje fotográfico', author: firmOf() ? firmOf().name : 'AVA-ASAJA · Departamento Técnico', creator: 'FOTO-AVA' });
+  const font = (size, bold, col) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(col || ink)); };
+  let y = M;
+  const newPage = () => { doc.addPage(); y = M; };
+  const ensure = (h) => { if (y + h > BOTTOM) newPage(); };
+  const para = (t, size, opts = {}) => {
+    font(size, opts.bold, opts.col);
+    const lines = doc.splitTextToSize(String(t), opts.w || W);
+    const lh = size * 0.42;
+    lines.forEach(l => { ensure(lh); doc.text(l, opts.x ?? (opts.center ? 105 : M), y + lh * 0.8, opts.center ? { align: 'center' } : undefined); y += lh; });
+    y += opts.after ?? 1.5;
+  };
+  const heading = (t) => { para(t, 14, { bold: true, after: 3 }); };
+  // tabla sencilla con ajuste de texto
+  const table = (rows, widths, header, size = 8.5) => {
+    const lh = size * 0.42, pad = 1.6;
+    rows.forEach((r, ri) => {
+      const isH = header && ri === 0;
+      font(size, isH || (!header && 0), isH ? [255, 255, 255] : ink);
+      const cells = r.map((c, ci) => { font(size, isH || (!header && ci === 0), isH ? [255, 255, 255] : ink); return doc.splitTextToSize(String(c ?? ''), widths[ci] - 2 * pad); });
+      const h = Math.max(...cells.map(c => c.length)) * lh + 2 * pad;
+      if (y + h > BOTTOM) { newPage(); }
+      let x = M;
+      if (isH) { doc.setFillColor(...ink); doc.rect(M, y, widths.reduce((a, b) => a + b, 0), h, 'F'); }
+      cells.forEach((c, ci) => {
+        font(size, isH || (!header && ci === 0), isH ? [255, 255, 255] : ink);
+        c.forEach((l, li) => doc.text(l, x + pad, y + pad + lh * (li + 0.8)));
+        x += widths[ci];
+      });
+      y += h;
+      doc.setDrawColor(...line); doc.setLineWidth(0.2); doc.line(M, y, M + widths.reduce((a, b) => a + b, 0), y);
+    });
+    y += 3;
+  };
+  // Portada
+  try {
+    const lb = await (await fetch('logo-ava.png')).blob();
+    doc.addImage(await blobToDataURL(lb), 'PNG', M, y, 22, 22 * 271 / 205);
+    y += 22 * 271 / 205 + 6;
+  } catch (e) {}
+  para(project.name, 18, { bold: true, after: 1 });
+  para('Reportaje fotográfico', 12, { col: gold, after: 6 });
+  table(fichaRows(project, list), [62, W - 62], false, 9.5);
+  if (project.notes) { para('Notas', 10.5, { bold: true, after: 1 }); para(project.notes, 10, { after: 4 }); }
+  // Fotos
+  const per = perPage;
+  const cellW = per === 4 ? (W - 6) / 2 : W, imgMax = per === 1 ? 200 : per === 2 ? 100 : 92;
+  const cellH = per === 1 ? 257 : per === 2 ? 125 : 125;
+  for (let i = 0; i < photos.length; i++) {
+    progress(`Preparando foto ${i + 1} de ${photos.length} para el PDF…`);
+    const it = photos[i];
+    const slot = i % per;
+    if (slot === 0) { newPage(); if (i === 0) { para('Reportaje fotográfico', 14, { bold: true, after: 3 }); } }
+    const top = (per === 4 ? M + Math.floor(slot / 2) * cellH : M + slot * cellH) + (i < per ? 9 : 0);
+    const left = per === 4 ? M + (slot % 2) * (cellW + 6) : M;
+    const r = await renderPhoto(it, project, Object.assign({}, opt, { maxSide: per === 1 ? 2000 : 1500, q: 0.82 }));
+    let w = cellW, h = w * r.h / r.w;
+    if (h > imgMax) { h = imgMax; w = h * r.w / r.h; }
+    doc.addImage(await blobToDataURL(r.blob), 'JPEG', left + (cellW - w) / 2, top, w, h, undefined, 'FAST');
+    let cy = top + h + 4.5;
+    const cx = left + cellW / 2;
+    const capLines = (t, size, bold, col) => {
+      font(size, bold, col);
+      doc.splitTextToSize(t, cellW).forEach(l => { doc.text(l, cx, cy, { align: 'center' }); cy += size * 0.42; });
+    };
+    capLines(`Foto ${i + 1}. ${it.desc || 'Sin descripción'}`, 9.5, true);
+    capLines(captionOf(it), 8, false, grey);
+    if (it.sig && it.sig.ref) capLines(sigShort(it.sig), 8, false, grey);
+  }
+  // Puntos y medidas
+  if (points.length || meas.length) {
+    newPage(); heading('Puntos y medidas');
+    if (points.length) {
+      const rows = [['Nº', 'Nota', 'X UTM', 'Y UTM', 'Recinto SIGPAC', 'Fecha']];
+      points.forEach(p => { const t = utmOf(p.pos); rows.push([label(p), p.desc || '', fmtNum(t.x), fmtNum(t.y), p.sig && p.sig.ref ? p.sig.ref : '', `${fmtDate(p.ts)} ${fmtTime(p.ts)}`]); });
+      table(rows, [10, 52, 20, 22, 40, 26], true);
+    }
+    if (meas.length) {
+      const rows = [['Nº', 'Nombre', 'Puntos', 'Longitud / perímetro', 'Superficie']];
+      meas.forEach(m => rows.push([label(m), m.desc || '', String(m.pts.length), fmtLen(m.len), m.area !== null ? fmtArea(m.area) : '—']));
+      table(rows, [12, 66, 16, 40, 36], true);
+      para('Medidas estimadas con el GPS del teléfono (error de ±5 m o más por punto). Valores orientativos que no sustituyen a una medición topográfica ni a la superficie SIGPAC.', 8, { col: grey });
+    }
+  }
+  const recRows = recintoRows(list);
+  if (recRows.length > 1) {
+    newPage(); heading('Recintos SIGPAC');
+    table(recRows, [44, 12, 20, 13, 16, 13, 52], true, 8);
+    para(SIG_NOTE, 8, { col: grey });
+  }
+  const shaPh = photos.filter(p => p.sha);
+  if (shaPh.length) {
+    if (recRows.length > 1) y += 6; else newPage();
+    ensure(40);
+    heading('Anexo. Huellas de integridad de los originales');
+    para(SHA_NOTE, 8, { col: grey, after: 3 });
+    const rows = [['Foto', 'Fecha de la toma', 'Huella SHA-256']];
+    shaPh.forEach(p => rows.push([String(photos.indexOf(p) + 1), `${fmtDate(p.ts)} ${fmtTime(p.ts)}` + (p.shaLate ? ' *' : ''), p.sha]));
+    table(rows, [12, 32, W - 44], true, 7.5);
+    if (shaPh.some(p => p.shaLate)) para('* Huella calculada al exportar, porque la foto se hizo con una versión anterior de la app.', 7.5, { col: grey });
+  }
+  // Firma
+  ensure(40); y += 10;
+  para(longDate(Date.now()), 10.5, { after: 16 });
+  firmLines().forEach((l, i) => para(l, 10.5, { bold: i === 0, after: 0.5 }));
+  // Pie de página
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p); font(7.5, false, grey);
+    doc.setDrawColor(...line); doc.setLineWidth(0.2); doc.line(M, 285, 210 - M, 285);
+    doc.text(project.name + ' · Reportaje fotográfico', M, 289);
+    doc.text(`Página ${p} de ${n}`, 210 - M, 289, { align: 'right' });
+  }
+  return doc.output('blob');
 }
 
 async function openExport() {
@@ -1419,21 +1757,37 @@ async function openExport() {
   $('exp-sub').textContent = `${current.name} · ${l.length} elemento${l.length === 1 ? '' : 's'}`;
   $('exp-progress').textContent = ''; $('exp-ready').classList.remove('on'); prepared = null;
   document.querySelectorAll('#exp-per button').forEach(b => b.classList.toggle('on', +b.dataset.n === perPage));
+  const miss = advStatus(current.type, l).filter(a => !a.done).map(a => a.t);
+  $('exp-adv').style.display = miss.length ? '' : 'none';
+  $('exp-adv').textContent = miss.length ? `Consejo: en este proyecto faltan fotos de ${miss.join(', ')}. Puedes exportar igual.` : '';
 }
 document.querySelectorAll('#exp-per button').forEach(b => b.addEventListener('click', () => {
   perPage = +b.dataset.n; document.querySelectorAll('#exp-per button').forEach(x => x.classList.toggle('on', x === b));
 }));
-function setBusy(b) { ['exp-word', 'exp-mail', 'exp-zip', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
+function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zip', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
 async function markExported() { current.exportedAt = Date.now(); await dbPut('projects', current); }
 function showReady(txt) { $('exp-progress').textContent = ''; $('exp-ready-txt').textContent = txt; $('exp-ready').classList.add('on'); }
 const prog = (t) => { $('exp-progress').textContent = t; };
 const mb = (b) => (b.size / 1048576).toFixed(1) + ' MB';
 
-$('exp-word').addEventListener('click', async () => {
-  const list = await orderedItems(current.id);
-  if (!list.length) return toast('El proyecto está vacío');
+$('exp-pdf').addEventListener('click', async () => {
+  if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
   setBusy(true); $('exp-ready').classList.remove('on');
   try {
+    const list = await prepList(prog);
+    const blob = await buildPdf(current, list, exportOpts(), prog);
+    const name = `${projSlug(current)}_informe_${dateTag()}.pdf`;
+    prepared = [new File([blob], name, { type: 'application/pdf' })];
+    await markExported();
+    showReady(`PDF listo: ${name} (${mb(blob)}). Pulsa «Compartir» y elige el correo o WhatsApp.`);
+  } catch (e) { toast('Error al crear el PDF: ' + e.message, 6000); prog(''); }
+  setBusy(false);
+});
+$('exp-word').addEventListener('click', async () => {
+  if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
+  setBusy(true); $('exp-ready').classList.remove('on');
+  try {
+    const list = await prepList(prog);
     const blob = await buildDocx(current, list, exportOpts(), prog);
     const name = `${projSlug(current)}_informe_${dateTag()}.docx`;
     prepared = [new File([blob], name, { type: blob.type })];
@@ -1443,16 +1797,17 @@ $('exp-word').addEventListener('click', async () => {
   setBusy(false);
 });
 $('exp-mail').addEventListener('click', async () => {
-  const list = await orderedItems(current.id);
-  if (!list.length) return toast('El proyecto está vacío');
+  if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
   setBusy(true); $('exp-ready').classList.remove('on');
   try {
+    const list = await prepList(prog);
     const zip = new JSZip(), opt = exportOpts();
     const photos = list.filter(i => i.kind === 'photo');
     for (let i = 0; i < photos.length; i++) {
       prog(`Comprimiendo foto ${i + 1} de ${photos.length}…`);
       zip.file('fotos/' + fileName(photos[i], current), (await renderPhoto(photos[i], current, Object.assign({}, opt, { maxSide: 1600, q: 0.8 }))).blob);
     }
+    zip.file(`${projSlug(current)}_informe.pdf`, await buildPdf(current, list, opt, prog));
     zip.file(`${projSlug(current)}_informe.docx`, await buildDocx(current, list, opt, prog));
     zip.file('listado.csv', csvOf(list, current));
     prog('Preparando el ZIP…');
@@ -1466,10 +1821,10 @@ $('exp-mail').addEventListener('click', async () => {
   setBusy(false);
 });
 $('exp-zip').addEventListener('click', async () => {
-  const list = await orderedItems(current.id);
-  if (!list.length) return toast('El proyecto está vacío');
+  if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
   setBusy(true); $('exp-ready').classList.remove('on');
   try {
+    const list = await prepList(prog);
     const zip = new JSZip(), opt = exportOpts(), orig = $('exp-orig').checked;
     const photos = list.filter(i => i.kind === 'photo');
     for (let i = 0; i < photos.length; i++) {
@@ -1478,6 +1833,7 @@ $('exp-zip').addEventListener('click', async () => {
       zip.file('fotos/' + fileName(ph, current), (await renderPhoto(ph, current, opt)).blob);
       if (orig) zip.file('originales/' + fileName(ph, current), (await renderPhoto(ph, current, { box: false, marks: false })).blob);
     }
+    zip.file(`${projSlug(current)}_informe.pdf`, await buildPdf(current, list, opt, prog));
     zip.file(`${projSlug(current)}_informe.docx`, await buildDocx(current, list, opt, prog));
     zip.file('listado.csv', csvOf(list, current));
     zip.file('mapa.kml', kmlOf(list, current));
@@ -1509,7 +1865,7 @@ $('exp-photos').addEventListener('click', async () => {
   setBusy(false);
 });
 $('exp-csv').addEventListener('click', async () => {
-  const list = await orderedItems(current.id);
+  const list = await prepList(prog);
   if (!list.length) return toast('El proyecto está vacío');
   const name = `${projSlug(current)}_listado.csv`;
   prepared = [new File([csvOf(list, current)], name, { type: 'text/csv' })];
@@ -1586,6 +1942,7 @@ $('bk-restore').addEventListener('change', async (e) => {
     }
     if (data.history) { for (const [k, v] of Object.entries(data.history)) history[k] = Math.max(history[k] || 0, v); await dbPut('kv', history, 'history'); }
     $('bk-progress').textContent = '';
+    try { await migrateTypes(); } catch (e2) {}
     toast('Copia restaurada', 4000);
   } catch (err) { $('bk-progress').textContent = ''; toast('No se pudo restaurar: ' + err.message, 6000); }
 });
@@ -1596,14 +1953,20 @@ function openSettings() {
   $('set-zone').value = settings.zone;
   $('set-type').innerHTML = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
   $('set-tags').value = tagsFor($('set-type').value).join('\n');
+  $('set-adv').value = advFor($('set-type').value).join('\n');
+  const f = settings.firm || {};
+  $('set-fname').value = f.name || ''; $('set-ftit').value = f.tit || ''; $('set-fcol').value = f.col || ''; $('set-fofi').value = f.ofi || '';
   $('bk-ready').classList.remove('on');
 }
-$('set-type').addEventListener('change', () => { $('set-tags').value = tagsFor($('set-type').value).join('\n'); });
+$('set-type').addEventListener('change', () => { $('set-tags').value = tagsFor($('set-type').value).join('\n'); $('set-adv').value = advFor($('set-type').value).join('\n'); });
 $('set-save').addEventListener('click', async () => {
   settings.descInBox = $('set-desc').checked;
   settings.zone = $('set-zone').value;
   const list = $('set-tags').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (list.length) settings.tags[$('set-type').value] = list;
+  settings.adv = settings.adv || {};
+  settings.adv[$('set-type').value] = $('set-adv').value.split('\n').map(s => s.trim()).filter(Boolean);
+  settings.firm = { name: $('set-fname').value.trim(), tit: $('set-ftit').value.trim(), col: $('set-fcol').value.trim(), ofi: $('set-fofi').value.trim() };
   await dbPut('kv', settings, 'settings');
   toast('Ajustes guardados');
 });
@@ -1613,10 +1976,18 @@ $('set-clearhist').addEventListener('click', async () => {
 });
 
 /* ================= ARRANQUE ================= */
+// Pasa los proyectos con tipos de versiones anteriores al tipo nuevo equivalente
+async function migrateTypes() {
+  for (const p of await dbAll('projects')) if (OLD_TYPES[p.type]) { p.type = OLD_TYPES[p.type]; await dbPut('projects', p); }
+  let ch = false;
+  for (const k of Object.keys(settings.tags || {})) if (!TYPES[k]) { delete settings.tags[k]; ch = true; }
+  if (ch) await dbPut('kv', settings, 'settings');
+}
 (async () => {
   await openDB();
   settings = Object.assign(settings, (await dbGet('kv', 'settings')) || {});
   history = (await dbGet('kv', 'history')) || {};
+  try { await migrateTypes(); } catch (e) {}
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   renderProjects();
   if ('serviceWorker' in navigator) {
