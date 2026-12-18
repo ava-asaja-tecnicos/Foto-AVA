@@ -66,6 +66,12 @@
   .cover { position:relative; height:calc(env(safe-area-inset-top) + 300px); overflow:hidden; background:#1C1C1C; }
   .cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0%; }
   .cover .shade { position:absolute; inset:0; background:linear-gradient(rgba(20,20,20,.35), rgba(20,20,20,0) 25%, rgba(20,20,20,0) 55%, rgba(20,20,20,.85)); }
+  .instbar { background:#1C1C1C; color:#fff; border-radius:14px; padding:12px 14px; margin-bottom:14px; display:none; font-size:14px; line-height:1.45; }
+  .instbar.on { display:block; }
+  .instbar b { color:#E6C65C; }
+  .instbar .acts { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .instbar button { height:42px; padding:0 14px; border-radius:10px; border:none; background:#8C6D0A; color:#fff; font-weight:bold; font-size:14px; }
+  .instbar button.sec { background:transparent; border:1px solid #8C6D0A; color:#E6C65C; }
   .net { position:absolute; left:62px; top:calc(env(safe-area-inset-top) + 12px); display:flex; align-items:flex-end; gap:6px; background:rgba(20,20,20,.45); border-radius:10px; padding:6px 9px; color:#fff; font-size:12px; font-weight:bold; }
   .net .bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
   .net .bars i { display:block; width:4px; border-radius:1px; background:rgba(255,255,255,.3); }
@@ -197,13 +203,14 @@
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
     <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.8</span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.9</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
       <div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
       <div class="tx"><small>SEGUIR CON EL ÚLTIMO</small><strong id="hero-name"></strong><span id="hero-sub"></span></div>
     </button>
+    <div class="instbar" id="inst"></div>
     <button class="pendbar" id="home-pend" style="display:none"></button>
     <div class="sechead"><h2>Nuevo proyecto</h2><span>Toca un tipo</span></div>
     <div class="tiles" id="tiles"></div>
@@ -448,6 +455,7 @@
     <button class="opt main" id="exp-pdf"><strong>Informe PDF para enviar</strong><span>El reportaje en PDF: no se puede modificar y se envía directamente por Gmail, Outlook o WhatsApp, también desde Android.</span></button>
     <button class="opt main" id="exp-word"><strong>Informe Word (.docx)</strong><span>El mismo reportaje en Word, para retocarlo antes de enviarlo.</span></button>
     <button class="opt main" id="exp-mail"><strong>ZIP para enviar por correo</strong><span>Fotos comprimidas (más ligeras), el informe en PDF y en Word y el listado de fotos en un solo archivo. Al pulsar «Compartir» eliges Correo, Gmail, Outlook o WhatsApp.</span></button>
+    <button class="opt" id="exp-wk" style="display:none"><strong>Guardar Word y mapa en el móvil</strong><span>El informe en Word y el mapa KML van a Descargas (Chrome no deja compartirlos).</span></button>
     <button class="opt" id="exp-zip"><strong>Paquete completo (.zip, fotos a máxima calidad)</strong><span>Fotos, informe PDF y Word, listado CSV y mapa KML (fotos, puntos y medidas) para Google Earth o QGIS. Marca «originales limpias» si quieres poder comprobar las huellas de integridad.</span></button>
     <button class="opt" id="exp-photos"><strong>Guardar en el móvil</strong><span>iPhone: se abre Compartir y pulsas «Guardar imágenes». Android: las fotos se guardan en Descargas y las ves en la Galería o en Google Fotos (carpeta Download).</span></button>
     <button class="opt" id="exp-csv"><strong>Solo el listado (CSV)</strong><span>Relación de fotos, puntos y medidas.</span></button>
@@ -508,7 +516,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.8 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v1.9 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -2127,6 +2135,8 @@ async function openExport() {
   $('exp-progress').textContent = ''; $('exp-ready').classList.remove('on'); prepared = null;
   document.querySelectorAll('#exp-per button').forEach(b => b.classList.toggle('on', +b.dataset.n === perPage));
   $('exp-meteo').checked = false;
+  $('exp-wk').style.display = IS_ANDROID ? '' : 'none';
+  if (IS_ANDROID) $('exp-zip').innerHTML = '<strong>Paquete completo (fotos a máxima calidad)</strong><span>Informe PDF, fotos a máxima calidad y listado, para guardarlos en Drive desde el menú de compartir. Marca «originales limpias» si quieres poder comprobar las huellas.</span>';
   if (IS_ANDROID) $('exp-mail').innerHTML = '<strong>Enviar por correo o WhatsApp</strong><span>El informe PDF, las fotos comprimidas y el listado, adjuntos de una vez desde el menú de compartir.</span>';
   const miss = advStatus(current.type, l).filter(a => !a.done).map(a => a.t);
   $('exp-adv').style.display = miss.length ? '' : 'none';
@@ -2135,7 +2145,7 @@ async function openExport() {
 document.querySelectorAll('#exp-per button').forEach(b => b.addEventListener('click', () => {
   perPage = +b.dataset.n; document.querySelectorAll('#exp-per button').forEach(x => x.classList.toggle('on', x === b));
 }));
-function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zip', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
+function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zip', 'exp-wk', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
 async function markExported() { current.exportedAt = Date.now(); await dbPut('projects', current); }
 function showReady(txt) { $('exp-progress').textContent = ''; $('exp-ready-txt').textContent = txt; $('exp-ready').classList.add('on'); }
 const prog = (t) => { $('exp-progress').textContent = t; };
@@ -2220,6 +2230,25 @@ $('exp-zip').addEventListener('click', async () => {
     const list = await prepList(prog);
     const zip = new JSZip(), opt = exportOpts(), orig = $('exp-orig').checked;
     const photos = list.filter(i => i.kind === 'photo');
+    // Android: el ZIP no se puede compartir; se comparten las fotos a máxima calidad, el PDF y el listado sueltos (p. ej. a Drive)
+    if (IS_ANDROID && navigator.canShare) {
+      const files = [];
+      for (let i = 0; i < photos.length; i++) {
+        prog(`Preparando foto ${i + 1} de ${photos.length}…`);
+        const ph = photos[i];
+        files.push(new File([(await renderPhoto(ph, current, opt)).blob], fileName(ph, current), { type: 'image/jpeg' }));
+        if (orig) files.push(new File([(await renderPhoto(ph, current, { box: false, marks: false })).blob], 'original_' + fileName(ph, current), { type: 'image/jpeg' }));
+      }
+      const pdf = new File([await buildPdf(current, list, opt, prog)], `${projSlug(current)}_informe.pdf`, { type: 'application/pdf' });
+      const csv = new File([csvOf(list, current)], `${projSlug(current)}_listado.csv`, { type: 'text/csv' });
+      const all = [pdf, ...files, csv], total = all.reduce((a, f) => a + f.size, 0);
+      if (navigator.canShare({ files: all })) {
+        prepared = all; await markExported();
+        showReady(`Paquete listo: informe PDF, ${files.length} fotos a máxima calidad y listado (${(total / 1048576).toFixed(1).replace('.', ',')} MB). Pulsa «Compartir» y elige «Drive» para archivarlo en la carpeta del expediente` +
+          (total > 24 * 1048576 ? '. Pesa demasiado para el correo: usa Drive.' : ', o Gmail para enviarlo.') + ' El Word y el mapa KML, con el botón «Guardar Word y mapa en el móvil».');
+        prog(''); setBusy(false); return;
+      }
+    }
     for (let i = 0; i < photos.length; i++) {
       prog(`Preparando foto ${i + 1} de ${photos.length}…`);
       const ph = photos[i];
@@ -2238,6 +2267,18 @@ $('exp-zip').addEventListener('click', async () => {
     showReady(`Paquete listo: ${name} (${mb(blob)}).` + (IS_ANDROID
       ? ' Pulsa «Guardar»: irá a Descargas. Para archivarlo, abre la app Google Drive con la cuenta de AVA: + › Subir › Descargas. Si hay que enviarlo, manda el enlace de Drive.'
       : ' Pulsa «Compartir» y elige «Guardar en Archivos» o Drive. Si hay que enviarlo, mejor el enlace de Drive: suele pesar demasiado para el correo.'));
+  } catch (e) { toast('Error al exportar: ' + e.message, 6000); prog(''); }
+  setBusy(false);
+});
+$('exp-wk').addEventListener('click', async () => {
+  if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
+  setBusy(true); $('exp-ready').classList.remove('on');
+  try {
+    const list = await prepList(prog), opt = exportOpts();
+    const docx = new File([await buildDocx(current, list, opt, prog)], `${projSlug(current)}_informe.docx`, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const kml = new File([kmlOf(list, current)], `${projSlug(current)}_mapa.kml`, { type: 'application/vnd.google-earth.kml+xml' });
+    prepared = [docx, kml]; prepared.toDownload = true;
+    showReady('Word y mapa listos. Pulsa «Guardar»: irán a Descargas.');
   } catch (e) { toast('Error al exportar: ' + e.message, 6000); prog(''); }
   setBusy(false);
 });
@@ -2370,6 +2411,44 @@ $('set-clearhist').addEventListener('click', async () => {
   history = {}; await dbPut('kv', history, 'history'); toast('Descripciones aprendidas borradas');
 });
 
+/* ================= INSTALAR ================= */
+const APP_URL = 'https://ava-asaja-tecnicos.github.io/Foto-AVA/';
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; renderInstall(); toast('FOTO-AVA instalada. Ábrela desde su icono.', 4000); });
+function inAppBrowser() {
+  return /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\/|MicroMessenger/i.test(UA);
+}
+function copyLink() {
+  (navigator.clipboard ? navigator.clipboard.writeText(APP_URL) : Promise.reject()).then(() => toast('Enlace copiado. Pégalo en Chrome.', 3000))
+    .catch(() => prompt('Copia este enlace y ábrelo en Chrome:', APP_URL));
+}
+function renderInstall() {
+  const box = $('inst');
+  if (standalone()) { box.classList.remove('on'); return; }
+  let html = '';
+  if (installEvt) {
+    html = '<b>Instala FOTO-AVA</b> en este móvil: funcionará sin cobertura y se abre desde su icono.<div class="acts"><button id="inst-go">Instalar FOTO-AVA</button></div>';
+  } else if (IS_IOS) {
+    html = /CriOS|FxiOS|EdgiOS/.test(UA) || inAppBrowser()
+      ? '<b>Para instalarla, ábrela en Safari.</b> Copia el enlace y pégalo en Safari.<div class="acts"><button id="inst-copy">Copiar enlace</button></div>'
+      : '<b>Para instalarla:</b> toca el botón Compartir (cuadrado con flecha) › «Añadir a pantalla de inicio» › «Añadir».';
+  } else if (/Android/i.test(UA)) {
+    const chromeOk = /Chrome\//.test(UA) && !/SamsungBrowser|EdgA|OPR|Firefox|; wv\)/.test(UA) && !inAppBrowser();
+    if (!chromeOk) html = '<b>Para instalarla, ábrela en Chrome.</b> Este navegador no permite instalarla bien.<div class="acts"><button id="inst-chrome">Abrir en Chrome</button><button class="sec" id="inst-copy">Copiar enlace</button></div>';
+    else if (installChecked) html = '<b>¿No ves «Instalar»?</b> Toca ⋮ arriba a la derecha › «Instalar aplicación» (o «Añadir a pantalla de inicio» › «Instalar»). Si se abrió desde WhatsApp, toca ⋮ › «Abrir en Chrome».';
+  }
+  box.innerHTML = html; box.classList.toggle('on', !!html);
+  const g = $('inst-go'); if (g) g.onclick = async () => { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') installEvt = null; renderInstall(); };
+  const c = $('inst-copy'); if (c) c.onclick = copyLink;
+  const ch = $('inst-chrome'); if (ch) ch.onclick = () => { location.href = 'intent://' + APP_URL.replace('https://', '') + '#Intent;scheme=https;package=com.android.chrome;end'; };
+}
+let installChecked = false;
+setTimeout(() => { installChecked = true; renderInstall(); }, 6000);
+
 /* ================= COBERTURA ================= */
 // El navegador no da la señal real de la antena: se estima con el tipo y la velocidad de la conexión
 // (Chrome en Android). En iPhone solo se sabe si hay o no conexión.
@@ -2410,7 +2489,7 @@ async function migrateTypes() {
   history = (await dbGet('kv', 'history')) || {};
   try { await migrateTypes(); } catch (e) {}
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  renderProjects(); renderNet();
+  renderProjects(); renderNet(); renderInstall();
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;
     let reloaded = false;
