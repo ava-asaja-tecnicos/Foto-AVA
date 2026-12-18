@@ -197,7 +197,7 @@
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
     <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.7</span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.8</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
@@ -508,7 +508,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.7 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v1.8 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -2127,6 +2127,7 @@ async function openExport() {
   $('exp-progress').textContent = ''; $('exp-ready').classList.remove('on'); prepared = null;
   document.querySelectorAll('#exp-per button').forEach(b => b.classList.toggle('on', +b.dataset.n === perPage));
   $('exp-meteo').checked = false;
+  if (IS_ANDROID) $('exp-mail').innerHTML = '<strong>Enviar por correo o WhatsApp</strong><span>El informe PDF, las fotos comprimidas y el listado, adjuntos de una vez desde el menú de compartir.</span>';
   const miss = advStatus(current.type, l).filter(a => !a.done).map(a => a.t);
   $('exp-adv').style.display = miss.length ? '' : 'none';
   $('exp-adv').textContent = miss.length ? `Consejo: en este proyecto faltan fotos de ${miss.join(', ')}. Puedes exportar igual.` : '';
@@ -2173,6 +2174,28 @@ $('exp-mail').addEventListener('click', async () => {
     const list = await prepList(prog);
     const zip = new JSZip(), opt = exportOpts();
     const photos = list.filter(i => i.kind === 'photo');
+    // Android: Chrome no deja compartir un ZIP, pero sí fotos, PDF y CSV sueltos → se comparten directamente
+    if (IS_ANDROID && navigator.canShare) {
+      const files = [];
+      for (let i = 0; i < photos.length; i++) {
+        prog(`Comprimiendo foto ${i + 1} de ${photos.length}…`);
+        files.push(new File([(await renderPhoto(photos[i], current, Object.assign({}, opt, { maxSide: 1600, q: 0.8 }))).blob], fileName(photos[i], current), { type: 'image/jpeg' }));
+      }
+      const pdf = new File([await buildPdf(current, list, opt, prog)], `${projSlug(current)}_informe.pdf`, { type: 'application/pdf' });
+      const csv = new File([csvOf(list, current)], `${projSlug(current)}_listado.csv`, { type: 'text/csv' });
+      const all = [pdf, ...files, csv], total = all.reduce((a, f) => a + f.size, 0);
+      if (navigator.canShare({ files: all })) {
+        await markExported();
+        if (total > 24 * 1048576) {
+          prepared = [pdf, csv];
+          showReady(`Las ${files.length} fotos con el informe pesan ${(total / 1048576).toFixed(1).replace('.', ',')} MB y el correo no lo admitiría. Pulsa «Compartir» para enviar el informe PDF (lleva todas las fotos) y el listado; para las fotos sueltas usa el Paquete completo y Drive.`);
+        } else {
+          prepared = all;
+          showReady(`Listo: informe PDF, ${files.length} fotos y listado (${(total / 1048576).toFixed(1).replace('.', ',')} MB). Pulsa «Compartir» y elige Gmail, Outlook o WhatsApp: se adjuntan todos de una vez.`);
+        }
+        prog(''); setBusy(false); return;
+      }
+    }
     for (let i = 0; i < photos.length; i++) {
       prog(`Comprimiendo foto ${i + 1} de ${photos.length}…`);
       zip.file('fotos/' + fileName(photos[i], current), (await renderPhoto(photos[i], current, Object.assign({}, opt, { maxSide: 1600, q: 0.8 }))).blob);
@@ -2212,7 +2235,9 @@ $('exp-zip').addEventListener('click', async () => {
     const name = `${projSlug(current)}_${dateTag()}.zip`;
     prepared = [new File([blob], name, { type: 'application/zip' })];
     await markExported();
-    showReady(`Paquete listo: ${name} (${mb(blob)})`);
+    showReady(`Paquete listo: ${name} (${mb(blob)}).` + (IS_ANDROID
+      ? ' Pulsa «Guardar»: irá a Descargas. Para archivarlo, abre la app Google Drive con la cuenta de AVA: + › Subir › Descargas. Si hay que enviarlo, manda el enlace de Drive.'
+      : ' Pulsa «Compartir» y elige «Guardar en Archivos» o Drive. Si hay que enviarlo, mejor el enlace de Drive: suele pesar demasiado para el correo.'));
   } catch (e) { toast('Error al exportar: ' + e.message, 6000); prog(''); }
   setBusy(false);
 });
