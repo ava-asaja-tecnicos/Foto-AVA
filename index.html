@@ -37,7 +37,10 @@
   .card .info strong { font-size:15px; }
   .card .info span { font-size:12px; color:var(--muted); }
   .tagp { font-size:11px; font-weight:bold; padding:4px 8px; border-radius:8px; white-space:nowrap; flex:none; }
-  .tagp.pend { background:#FFE7C2; color:#7A4A0C; } .tagp.ok { background:#F1E8CC; color:var(--deep); }
+  .tagp.pend { background:#FFE7C2; color:#7A4A0C; } .tagp.ok { background:#F1E8CC; color:var(--deep); } .tagp.arch { background:#E4E1DA; color:#5A554A; }
+  .pthumb { width:42px; height:42px; border-radius:10px; object-fit:cover; flex:none; background:#F1E8CC; }
+  .pendbar { width:100%; border:1px solid #E6C65C; background:#FFF6DC; color:#5C4A0B; border-radius:12px; padding:10px 12px; font-size:14px; text-align:left; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .pendbar b { color:#7A4A0C; } .pendbar span.go { font-weight:bold; color:var(--main); white-space:nowrap; }
   .hero { width:100%; border:none; border-radius:16px; background:var(--main); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:14px; text-align:left; margin-bottom:14px; }
   .hero .ring { width:50px; height:50px; border-radius:50%; border:3px solid #fff; display:flex; align-items:center; justify-content:center; flex:none; }
   .hero small { font-size:11px; color:#EAD9A0; letter-spacing:.4px; } .hero strong { font-size:17px; } .hero span { font-size:12px; color:#EAD9A0; }
@@ -63,6 +66,13 @@
   .cover { position:relative; height:calc(env(safe-area-inset-top) + 300px); overflow:hidden; background:#1C1C1C; }
   .cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0%; }
   .cover .shade { position:absolute; inset:0; background:linear-gradient(rgba(20,20,20,.35), rgba(20,20,20,0) 25%, rgba(20,20,20,0) 55%, rgba(20,20,20,.85)); }
+  .net { position:absolute; left:62px; top:calc(env(safe-area-inset-top) + 12px); display:flex; align-items:flex-end; gap:6px; background:rgba(20,20,20,.45); border-radius:10px; padding:6px 9px; color:#fff; font-size:12px; font-weight:bold; }
+  .net .bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
+  .net .bars i { display:block; width:4px; border-radius:1px; background:rgba(255,255,255,.3); }
+  .net .bars i:nth-child(1) { height:5px; } .net .bars i:nth-child(2) { height:8px; } .net .bars i:nth-child(3) { height:12px; } .net .bars i:nth-child(4) { height:16px; }
+  .net .bars i.on { background:#4CAF50; }
+  .net.off .lbl { color:#F2B8B5; }
+  .netcap { position:static; background:transparent; padding:0 4px; margin-left:auto; }
   .cover-set { position:absolute; left:8px; top:calc(env(safe-area-inset-top) + 6px); background:rgba(20,20,20,.35); }
   .cover-t { position:absolute; left:20px; right:20px; bottom:14px; color:#fff; display:flex; flex-direction:column; gap:3px; }
   .cover-t strong { font-size:28px; text-shadow:0 1px 6px rgba(0,0,0,.5); } .cover-t span { font-size:13px; color:#F1E3B6; }
@@ -97,6 +107,15 @@
   .advbox { background:#FFF6DC; border:1px solid #E6C65C; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.45; color:#5C4A0B; margin-bottom:12px; }
   .chip { height:34px; padding:0 12px; border-radius:17px; border:1px solid #7A6A3E; background:transparent; color:#fff; font-size:14px; }
   .tools { display:flex; gap:8px; margin-top:16px; }
+  .cnt { text-align:center; font-size:64px; font-weight:bold; line-height:1; margin:8px 0 4px; color:var(--deep); }
+  .cntbtns { display:grid; grid-template-columns:1fr 2fr 1fr 1fr; gap:8px; }
+  .cntbtns button { height:64px; border-radius:14px; border:2px solid var(--main); background:#fff; color:var(--main); font-size:22px; font-weight:bold; }
+  .cntbtns button.plus { background:var(--main); color:#fff; font-size:30px; }
+  .clist { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .clist span { background:#F1E8CC; color:var(--deep); border-radius:8px; padding:4px 8px; font-size:13px; }
+  .res { background:#1C1C1C; color:#fff; border-radius:12px; padding:12px 14px; margin-top:12px; line-height:1.5; font-size:14px; }
+  .res b { color:#E6C65C; font-size:18px; }
+  .sigcmp { background:#F1E8CC; color:var(--deep); border-radius:10px; padding:10px 12px; font-size:13px; margin-top:10px; line-height:1.4; display:none; }
   .tools button { flex:1; height:46px; border-radius:12px; border:1px solid #7A6A3E; background:transparent; color:#fff; font-size:14px; font-weight:bold; }
   .shoot { display:flex; align-items:center; justify-content:space-between; margin-top:18px; }
   .shutter { width:84px; height:84px; border-radius:50%; border:5px solid #fff; background:var(--main); display:flex; align-items:center; justify-content:center; }
@@ -177,13 +196,15 @@
     <img src="portada.jpg" alt="">
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.5</span></div>
+    <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v1.7</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
       <div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
       <div class="tx"><small>SEGUIR CON EL ÚLTIMO</small><strong id="hero-name"></strong><span id="hero-sub"></span></div>
     </button>
+    <button class="pendbar" id="home-pend" style="display:none"></button>
     <div class="sechead"><h2>Nuevo proyecto</h2><span>Toca un tipo</span></div>
     <div class="tiles" id="tiles"></div>
     <div class="sechead" id="rec-head" style="display:none"><h2>Recientes</h2><button class="linkbtn" data-go="all" id="rec-all">Ver todos</button></div>
@@ -227,6 +248,13 @@
     <textarea id="fi-notes"></textarea>
     <p class="muted">Estos datos van a la portada del Word, al listado CSV y a las propiedades de las fotos. No aparecen en el cajetín.</p>
     <button class="big" id="fi-save">Guardar</button>
+    <div id="fi-more" style="display:none">
+      <div class="row2" style="margin-top:10px">
+        <button class="big alt" id="fi-dup">Duplicar ficha</button>
+        <button class="big alt" id="fi-arch">Archivar</button>
+      </div>
+      <p class="muted" style="margin:6px 0 0">Duplicar crea un proyecto nuevo con los mismos datos de ficha, sin fotos. Archivar lo quita de las listas sin borrarlo.</p>
+    </div>
     <div style="height:10px"></div>
     <button class="big alt" id="fi-del" style="color:#8A2C1E;border-color:#C9A39C;display:none">Borrar proyecto</button>
   </main>
@@ -237,6 +265,7 @@
   <header class="bar">
     <button class="iconbtn" data-go="projects" aria-label="Volver a proyectos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="t"><strong id="cap-title">Proyecto</strong><span id="cap-next">Siguiente foto: nº 001</span></div>
+    <div class="net netcap" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
   </header>
   <main style="padding-top:6px">
     <div class="gps">
@@ -261,6 +290,7 @@
     <div class="tools">
       <button id="cap-point">Marcar punto sin foto</button>
       <button id="cap-measure">Medir</button>
+      <button id="cap-sample">Contar</button>
     </div>
 
     <div class="shoot">
@@ -313,6 +343,62 @@
   </main>
 </section>
 
+<!-- ============ MUESTREO / CONTAR ============ -->
+<section class="screen" id="s-sample">
+  <header class="bar">
+    <button class="iconbtn" id="sa-back" aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t"><strong id="sa-title">Contar · muestreo</strong><span>Cuenta planta a planta</span></div>
+  </header>
+  <main>
+    <label class="f" for="sa-crop" style="margin-top:0">Cultivo</label>
+    <select id="sa-crop"></select>
+    <div class="row2">
+      <div><label class="f" for="sa-unit">Qué cuentas</label>
+        <select id="sa-unit"><option value="frutos">Frutos</option><option value="racimos">Racimos</option><option value="animales">Animales</option><option value="unidades">Otras unidades</option></select></div>
+      <div><label class="f" for="sa-per">Por cada</label>
+        <select id="sa-per"><option value="planta">Planta / árbol</option><option value="cepa">Cepa</option><option value="lote">Lote / corral</option><option value="muestra">Muestra</option></select></div>
+    </div>
+    <p class="muted" style="margin:12px 0 0;text-align:center" id="sa-which">Planta 1</p>
+    <div class="cnt" id="sa-cur">0</div>
+    <div class="cntbtns">
+      <button id="sa-m1" aria-label="Restar 1">−1</button>
+      <button id="sa-p1" class="plus" aria-label="Sumar 1">+1</button>
+      <button id="sa-p5" aria-label="Sumar 5">+5</button>
+      <button id="sa-p10" aria-label="Sumar 10">+10</button>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <button class="big" id="sa-next">Guardar y siguiente</button>
+      <button class="big alt" id="sa-undo" style="flex:0 0 110px">Quitar último</button>
+    </div>
+    <div class="clist" id="sa-list"></div>
+    <div class="stats">
+      <div class="stat"><span>Muestras</span><strong id="sa-n">0</strong></div>
+      <div class="stat"><span>Media por planta</span><strong id="sa-mean">—</strong></div>
+      <div class="stat"><span>Margen (95 %)</span><strong id="sa-ci" style="font-size:18px">—</strong></div>
+      <div class="stat"><span>Variabilidad (CV)</span><strong id="sa-cv" style="font-size:18px">—</strong></div>
+    </div>
+    <h2 style="margin-top:20px">Estimar la producción (opcional)</h2>
+    <div class="row2">
+      <div><label class="f" for="sa-ma">Marco: entre filas (m)</label><input class="txt" id="sa-ma" inputmode="decimal" placeholder="6"></div>
+      <div><label class="f" for="sa-mb">entre plantas (m)</label><input class="txt" id="sa-mb" inputmode="decimal" placeholder="4"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f" for="sa-dens">Plantas por ha</label><input class="txt" id="sa-dens" inputmode="decimal" placeholder="se calcula del marco"></div>
+      <div><label class="f" for="sa-peso">Peso medio (g por unidad)</label><input class="txt" id="sa-peso" inputmode="decimal" placeholder="180"></div>
+    </div>
+    <p class="muted" id="sa-pesohint" style="margin:4px 0 0"></p>
+    <label class="f" for="sa-sup">Superficie de la parcela (ha)</label>
+    <input class="txt" id="sa-sup" inputmode="decimal" placeholder="Ej.: 1,25">
+    <p class="muted" id="sa-suphint" style="margin:4px 0 0"></p>
+    <div class="res" id="sa-res" style="display:none"></div>
+    <label class="f" for="sa-name">Nombre del muestreo</label>
+    <input class="txt" id="sa-name" placeholder="Ej.: filas 3 a 8, variedad Navelina" autocomplete="off">
+    <div style="height:12px"></div>
+    <button class="big" id="sa-save">Terminar y guardar</button>
+    <div class="warn">Estimación por muestreo. Su precisión depende de que las plantas contadas sean representativas de la parcela; el margen indica el error estadístico de la media con esas muestras.</div>
+  </main>
+</section>
+
 <!-- ============ MEDIR ============ -->
 <section class="screen" id="s-measure">
   <header class="bar">
@@ -325,6 +411,7 @@
       <div class="stat"><span id="me-l1">Longitud / perímetro</span><strong id="me-len">0 m</strong></div>
       <div class="stat"><span>Superficie</span><strong id="me-area">—</strong></div>
     </div>
+    <div class="sigcmp" id="me-sigcmp"></div>
     <div class="warn">Estimación GPS (±5 m o más por punto). Orientativa: no sustituye a una medición topográfica ni al SIGPAC.</div>
     <label class="f" for="me-name">Nombre de la medida</label>
     <input class="txt" id="me-name" placeholder="Ej.: perímetro parcela norte" autocomplete="off">
@@ -350,6 +437,7 @@
       <label class="check"><input type="checkbox" id="exp-box" checked> Con cajetín de coordenadas</label>
       <label class="check"><input type="checkbox" id="exp-marks" checked> Con flechas y círculos</label>
       <label class="check"><input type="checkbox" id="exp-orig"> Añadir también las originales limpias (solo ZIP)</label>
+      <label class="check"><input type="checkbox" id="exp-meteo"> Añadir la meteorología de la zona de esos días (necesita cobertura)</label>
       <span class="muted">Las fotos marcadas «sin cajetín» o sin posición GPS salen siempre sin él.</span>
     </div>
     <div class="box">
@@ -420,7 +508,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v1.5 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v1.7 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -433,12 +521,15 @@
     <input class="txt" id="mi-desc" list="hist" autocomplete="off" enterkeyhint="done">
     <div class="kv" id="mi-kv"></div>
     <div id="mi-photo-opts">
+      <label class="f" for="mi-dmg" style="margin-top:10px">Daño estimado en esta foto</label>
+      <select id="mi-dmg"><option value="">Sin valorar</option><option value="0">0 %</option><option value="5">5 %</option><option value="10">10 %</option><option value="15">15 %</option><option value="20">20 %</option><option value="25">25 %</option><option value="30">30 %</option><option value="35">35 %</option><option value="40">40 %</option><option value="45">45 %</option><option value="50">50 %</option><option value="55">55 %</option><option value="60">60 %</option><option value="65">65 %</option><option value="70">70 %</option><option value="75">75 %</option><option value="80">80 %</option><option value="85">85 %</option><option value="90">90 %</option><option value="95">95 %</option><option value="100">100 %</option></select>
       <label class="check"><input type="checkbox" id="mi-nobox"> Esta foto va siempre sin cajetín</label>
       <div class="row2">
         <button class="minibtn" id="mi-annotate">Flecha / círculo</button>
         <button class="minibtn" id="mi-pos">Asignar posición</button>
       </div>
     </div>
+    <button class="minibtn" id="mi-sample" style="width:100%;margin-top:10px;display:none">Ver y editar el muestreo</button>
     <div id="mi-posbox" style="display:none;margin-top:10px;background:#F7F5EF;border-radius:12px;padding:12px">
       <button class="minibtn" id="mi-pos-prev" style="width:100%">Copiar la posición de la foto anterior con GPS</button>
       <p class="muted" style="margin:10px 0 4px">O teclea las coordenadas UTM ETRS89 (huso 30):</p>
@@ -647,7 +738,7 @@ function go(name) {
   if (name === 'gallery') renderGallery();
   if (name === 'export') openExport();
   if (name === 'settings') openSettings();
-  if (name === 'capture') refreshCaptureInfo();
+  if (name === 'capture') { refreshCaptureInfo(); autoCompass(); renderNet(); }
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 
@@ -656,9 +747,13 @@ function pendingCount(p, items) { const e = p.exportedAt || 0; return items.filt
 async function projectCard(p) {
   const t = typeOf(p), items = await itemsOf(p.id), n = items.length, pend = pendingCount(p, items);
   const b = document.createElement('button'); b.className = 'card';
-  const tag = !n ? '' : pend ? `<span class="tagp pend">${pend} sin exportar</span>` : '<span class="tagp ok">Exportado</span>';
-  b.innerHTML = `<div class="badge" style="background:${t.color}">${typeSvg(TYPES[p.type] ? p.type : 'otro', 22)}</div>
-    <div class="info"><strong>${esc(p.name)}</strong><span>${p.mun ? esc(p.mun) + ' · ' : ''}${n} elemento${n === 1 ? '' : 's'} · ${fmtDate(p.updated || p.created)}</span></div>${tag}`;
+  const tag = p.archived ? '<span class="tagp arch">Archivado</span>' : !n ? '' : pend ? `<span class="tagp pend">${pend} sin exportar</span>` : '<span class="tagp ok">Exportado</span>';
+  const ph = items.filter(i => i.kind === 'photo' && i.thumb).sort((a, c) => c.ts - a.ts)[0];
+  const nf = items.filter(i => i.kind === 'photo').length;
+  const sg = (items.find(i => i.sig && i.sig.ref) || {}).sig;
+  const where = p.mun ? esc(p.mun) + ' · ' : sg ? 'Recinto ' + esc(sg.ref) + ' · ' : '';
+  b.innerHTML = (ph ? `<img class="pthumb" src="${objUrl(ph.thumb)}" alt="">` : `<div class="badge" style="background:${t.color}">${typeSvg(TYPES[p.type] ? p.type : 'otro', 22)}</div>`) +
+    `<div class="info"><strong>${esc(p.name)}</strong><span>${esc(t.short)} · ${where}${nf} foto${nf === 1 ? '' : 's'}${n > nf ? ` + ${n - nf}` : ''} · ${fmtDate(p.updated || p.created)}</span></div>${tag}`;
   let timer, long = false;
   b.addEventListener('touchstart', () => { long = false; timer = setTimeout(() => { long = true; openFicha('edit', p.id, 'projects'); }, 650); }, { passive: true });
   b.addEventListener('touchend', () => clearTimeout(timer));
@@ -669,7 +764,15 @@ async function projectCard(p) {
 }
 async function renderProjects() {
   freeUrls();
-  const all = (await dbAll('projects')).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  const all = (await dbAll('projects')).filter(p => !p.archived).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  let pendP = 0, pendE = 0;
+  for (const p of all) { const c = pendingCount(p, await itemsOf(p.id)); if (c) { pendP++; pendE += c; } }
+  const pb = $('home-pend');
+  if (pendP) {
+    pb.style.display = 'flex';
+    pb.innerHTML = `<span><b>${pendP} proyecto${pendP === 1 ? '' : 's'}</b> con ${pendE} elemento${pendE === 1 ? '' : 's'} sin exportar</span><span class="go">Ver</span>`;
+    pb.onclick = () => { filterType = 'pend'; $('q').value = ''; go('all'); };
+  } else pb.style.display = 'none';
   if (all.length) {
     const p = all[0], n = (await itemsOf(p.id)).length;
     $('hero').style.display = 'flex';
@@ -692,12 +795,17 @@ async function renderProjects() {
   for (const p of all.slice(0, 3)) r.appendChild(await projectCard(p));
 }
 async function renderAll() {
-  const all = (await dbAll('projects')).sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  $('all-sub').textContent = `${all.length} proyecto${all.length === 1 ? '' : 's'}`;
-  const present = [...new Set(all.map(p => TYPES[p.type] ? p.type : 'otro'))];
+  const every = (await dbAll('projects')).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  const all = every.filter(p => filterType === 'arch' ? p.archived : !p.archived);
+  const nArch = every.length - every.filter(p => !p.archived).length;
+  $('all-sub').textContent = `${every.length - nArch} proyecto${every.length - nArch === 1 ? '' : 's'}` + (nArch ? ` · ${nArch} archivado${nArch === 1 ? '' : 's'}` : '');
+  const pendIds = new Set();
+  for (const p of all) if (pendingCount(p, await itemsOf(p.id))) pendIds.add(p.id);
+  const present = [...new Set(every.filter(p => !p.archived).map(p => TYPES[p.type] ? p.type : 'otro'))];
   const f = $('filters'); f.innerHTML = '';
-  if (present.length > 1) {
-    [['all', 'Todos'], ...present.map(t => [t, TYPES[t].short])].forEach(([k, lab]) => {
+  {
+    const chips = [['all', 'Todos'], ['pend', 'Sin exportar'], ...(present.length > 1 ? present.map(t => [t, TYPES[t].short]) : []), ...(nArch ? [['arch', 'Archivados']] : [])];
+    chips.forEach(([k, lab]) => {
       const b = document.createElement('button'); b.className = 'fchip' + (filterType === k ? ' on' : ''); b.textContent = lab;
       b.onclick = () => { filterType = k; renderAll(); };
       f.appendChild(b);
@@ -705,7 +813,7 @@ async function renderAll() {
   }
   const q = $('q').value.trim();
   const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const list = all.filter(p => (filterType === 'all' || (TYPES[p.type] ? p.type : 'otro') === filterType) &&
+  const list = all.filter(p => (filterType === 'all' || filterType === 'arch' || (filterType === 'pend' ? pendIds.has(p.id) : (TYPES[p.type] ? p.type : 'otro') === filterType)) &&
     (!q || norm([p.name, p.mun, p.tit, p.exp].join(' ')).includes(norm(q))));
   const box = $('project-list'); box.innerHTML = '';
   if (!list.length) { box.innerHTML = '<div class="empty">Ningún proyecto coincide.</div>'; return; }
@@ -723,6 +831,8 @@ async function openFicha(mode, id, ret, presetType) {
   $('fi-name').value = p.name || ''; $('fi-type').value = p.type || presetType || 'su';
   $('fi-mun').value = p.mun || ''; $('fi-tit').value = p.tit || ''; $('fi-exp').value = p.exp || ''; $('fi-notes').value = p.notes || '';
   $('fi-del').style.display = mode === 'edit' ? 'block' : 'none';
+  $('fi-more').style.display = mode === 'edit' ? 'block' : 'none';
+  $('fi-arch').textContent = p.archived ? 'Recuperar del archivo' : 'Archivar';
   $('fi-save').textContent = mode === 'edit' ? 'Guardar ficha' : 'Crear y empezar a fotografiar';
   go('ficha');
   if (mode === 'new') setTimeout(() => $('fi-name').focus(), 300);
@@ -742,6 +852,20 @@ $('fi-save').addEventListener('click', async () => {
     toast('Ficha guardada');
     go(fichaReturn);
   }
+});
+$('fi-dup').addEventListener('click', async () => {
+  const now = Date.now();
+  const copy = { name: current.name + ' (2)', type: current.type, mun: current.mun, tit: current.tit, exp: current.exp, notes: current.notes,
+                 created: now, updated: now, counter: 0, pcounter: 0 };
+  const id = await dbPut('projects', copy);
+  toast('Ficha duplicada. Cambia el nombre si hace falta.', 3500);
+  openFicha('edit', id, 'projects');
+});
+$('fi-arch').addEventListener('click', async () => {
+  current.archived = !current.archived; current.updated = Date.now();
+  await dbPut('projects', current);
+  toast(current.archived ? 'Proyecto archivado. Lo encuentras en «Ver todos» › Archivados.' : 'Proyecto recuperado', 3500);
+  go('projects');
 });
 $('fi-del').addEventListener('click', async () => {
   const items = await itemsOf(current.id);
@@ -801,19 +925,44 @@ function onOrient(e) {
   $('cap-needle').setAttribute('transform', `rotate(${h} 15 15)`);
 }
 async function enableCompass() {
+  startCompass();
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       const r = await DeviceOrientationEvent.requestPermission();
-      if (r !== 'granted') { toast('Sin permiso para la brújula'); return; }
+      if (r === 'denied') { toast('Sin permiso para la brújula'); $('cap-compass-on').style.display = ''; compassOn = false; }
     }
-    window.addEventListener('deviceorientation', onOrient, true);
-    window.addEventListener('deviceorientationabsolute', onOrient, true);
-    compassOn = true;
-    $('cap-compass-on').style.display = 'none';
-    $('cap-head').textContent = 'Orientación: gira el móvil…';
-  } catch (e) { toast('No se pudo activar la brújula'); }
+  } catch (e) {}
+}
+function startCompass() {
+  if (compassOn) return;
+  window.addEventListener('deviceorientation', onOrient, true);
+  window.addEventListener('deviceorientationabsolute', onOrient, true);
+  compassOn = true;
+  $('cap-compass-on').style.display = 'none';
+  if (heading === null) $('cap-head').textContent = 'Orientación: gira el móvil…';
 }
 $('cap-compass-on').addEventListener('click', enableCompass);
+// Brújula activada de serie: en Android no pide permiso; en iPhone se activa con el primer toque en la pantalla de fotos
+let compassAsked = false;
+function autoCompass() {
+  if (compassOn || compassAsked) return;
+  startCompass();   // los avisos del sensor llegan en cuanto el móvil lo permite
+  // En iPhone (y algunos Chrome) el permiso solo se puede pedir tras un toque: se pide con el primero
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') attachOnce();
+  else compassAsked = true;
+}
+function attachOnce() {
+  if (compassAsked) return;
+  const once = (e) => {
+    if (e.target.closest('#cap-shutter')) return;          // no mezclar el permiso con la cámara
+    $('s-capture').removeEventListener('click', once, true);
+    if (!compassAsked) {
+      compassAsked = true;
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'denied') toast('Sin permiso para la brújula'); }).catch(() => {});
+    }
+  };
+  $('s-capture').addEventListener('click', once, true);
+}
 
 /* ================= SIGPAC ================= */
 // Servicio oficial de consulta del SIGPAC (FEGA). Devuelve el recinto que contiene el punto.
@@ -890,6 +1039,7 @@ async function prepList(progress) {
     progress && progress(`Consultando SIGPAC ${i + 1} de ${noSig.length}…`);
     if (await fillSig(noSig[i])) ok++; else if (i === 0) break;
   }
+  if ($('exp-meteo').checked) { progress && progress('Consultando la meteorología…'); const m = await getMeteo(list); if (!m) toast('Sin datos de meteorología (¿sin cobertura?). El informe sale sin esa tabla.', 4000); }
   for (const it of list) if (it.kind === 'photo' && !it.sha && it.blob) {
     it.sha = await sha256(it.blob); it.shaLate = true;
     if (it.sha) await dbPut('photos', it);
@@ -1074,11 +1224,23 @@ function measureCalc(pts, closed) {
   }
   return { len, area, u };
 }
+function cmpText(area, sg) {
+  const ha = area / 10000, d = (ha - sg.sup) / sg.sup * 100;
+  return `Recinto SIGPAC ${esc(sg.ref)}: <b>${fmtHa(sg.sup)}</b> · medido <b>${fmtHa(ha)}</b> (${d >= 0 ? '+' : ''}${f1(d, 0)} %). Compara solo si has recorrido el recinto entero.`;
+}
 function renderMeasure() {
   const closed = $('me-closed').checked, { len, area, u } = measureCalc(mePts, closed);
   $('me-l1').textContent = closed ? 'Perímetro' : 'Longitud';
   $('me-len').textContent = fmtLen(len);
   $('me-area').textContent = area === null ? '—' : fmtArea(area);
+  const sc = $('me-sigcmp');
+  if (area !== null && mePts.length >= 3) {
+    sigpacAt(mePts[0]).then(sg => {
+      if (!sg || !sg.ref || !sg.sup) { sc.style.display = 'none'; return; }
+      sc.style.display = 'block';
+      sc.innerHTML = cmpText(area, sg);
+    });
+  } else sc.style.display = 'none';
   const svg = $('me-svg');
   if (!u.length) { svg.innerHTML = '<text x="180" y="135" text-anchor="middle" font-size="14" fill="#5A554A">Añade el primer punto</text>'; return; }
   const xs = u.map(p => p.xf), ys = u.map(p => p.yf);
@@ -1103,9 +1265,128 @@ $('me-save').addEventListener('click', async () => {
   go('capture');
 });
 
+/* ================= MUESTREO / CONTAR ================= */
+let saCounts = [], saCur = 0, saEdit = null, saPos = null, saSig = null;
+// Cultivos permanentes: qué se cuenta y peso medio orientativo (hay que comprobarlo pesando una muestra)
+const CROPS = [
+  ['naranjo', 'Naranjo', 'frutos', 'planta', 200], ['mandarino', 'Mandarino', 'frutos', 'planta', 90], ['limonero', 'Limonero', 'frutos', 'planta', 130],
+  ['pomelo', 'Pomelo', 'frutos', 'planta', 350], ['caqui', 'Caqui', 'frutos', 'planta', 250], ['granado', 'Granado', 'frutos', 'planta', 300],
+  ['melocotonero', 'Melocotonero / nectarino', 'frutos', 'planta', 180], ['albaricoquero', 'Albaricoquero', 'frutos', 'planta', 50],
+  ['ciruelo', 'Ciruelo', 'frutos', 'planta', 50], ['cerezo', 'Cerezo', 'frutos', 'planta', 8], ['manzano', 'Manzano', 'frutos', 'planta', 180],
+  ['peral', 'Peral', 'frutos', 'planta', 180], ['nispero', 'Níspero', 'frutos', 'planta', 45],
+  ['vina', 'Viña de vinificación', 'racimos', 'cepa', 180], ['uvamesa', 'Uva de mesa', 'racimos', 'cepa', 500],
+  ['almendro', 'Almendro (almendra en cáscara)', 'frutos', 'planta', 4], ['olivo', 'Olivo', 'frutos', 'planta', 4],
+  ['algarrobo', 'Algarrobo (garrofa)', 'frutos', 'planta', 15], ['otro', 'Otro cultivo', 'unidades', 'planta', null]
+];
+const cropOf = (k) => CROPS.find(c => c[0] === k) || CROPS[CROPS.length - 1];
+const num = (v) => { const x = parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : null; };
+const TT = [12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.10, 2.09, 2.09, 2.08, 2.07, 2.07, 2.06, 2.06, 2.06, 2.05, 2.05, 2.05];
+function sampleStats(c, p) {
+  const n = c.length, mean = n ? c.reduce((a, b) => a + b, 0) / n : null;
+  const sd = n > 1 ? Math.sqrt(c.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : null;
+  const ci = sd !== null ? (n - 1 <= TT.length ? TT[n - 2] : 1.96) * sd / Math.sqrt(n) : null;
+  const dens = p.dens || (p.ma && p.mb ? 10000 / (p.ma * p.mb) : null);
+  const kgPl = mean !== null && p.peso ? mean * p.peso / 1000 : null;
+  const kgHa = kgPl !== null && dens ? kgPl * dens : null;
+  const kgHaCi = kgHa !== null && ci !== null ? ci * p.peso / 1000 * dens : null;
+  const total = kgHa !== null && p.sup ? kgHa * p.sup : null;
+  return { n, mean, sd, ci, cv: mean ? (sd !== null ? sd / mean * 100 : null) : null, dens, kgPl, kgHa, kgHaCi, total };
+}
+const f1 = (v, d = 1) => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fKg = (kg) => kg === null ? '—' : kg >= 10000 ? f1(kg / 1000, 1) + ' t' : f1(kg, 0) + ' kg';
+function saParams() { return { ma: num($('sa-ma').value), mb: num($('sa-mb').value), dens: num($('sa-dens').value), peso: num($('sa-peso').value), sup: num($('sa-sup').value) }; }
+function applyCrop(fill) {
+  const c = cropOf($('sa-crop').value);
+  $('sa-unit').value = c[2]; $('sa-per').value = c[3];
+  $('sa-peso').placeholder = c[4] ? String(c[4]) : 'pesa una muestra';
+  if (fill && c[4] && !$('sa-peso').value) $('sa-peso').value = String(c[4]);
+  $('sa-pesohint').textContent = c[4] ? `Peso orientativo para ${c[1].toLowerCase()}: ${c[4]} g por ${c[2] === 'racimos' ? 'racimo' : 'fruto'}. Cambia según variedad y calibre: pesa una muestra para afinar.` : '';
+  renderSample();
+}
+function renderSample() {
+  const per = $('sa-per').value, unit = $('sa-unit').value;
+  $('sa-which').textContent = `${cap1(per)} ${saCounts.length + 1} · ${unit}`;
+  $('sa-cur').textContent = saCur;
+  $('sa-list').innerHTML = saCounts.map((c, i) => `<span>${i + 1}: ${c}</span>`).join('');
+  const st = sampleStats(saCounts, saParams());
+  $('sa-n').textContent = st.n;
+  $('sa-mean').textContent = st.mean === null ? '—' : f1(st.mean);
+  $('sa-ci').textContent = st.ci === null ? '—' : '± ' + f1(st.ci);
+  $('sa-cv').textContent = st.cv === null ? '—' : f1(st.cv, 0) + ' %';
+  const p = saParams();
+  if (!p.dens && p.ma && p.mb) $('sa-dens').placeholder = f1(10000 / (p.ma * p.mb), 0) + ' (del marco)';
+  const r = $('sa-res');
+  if (st.kgPl !== null) {
+    r.style.display = '';
+    r.innerHTML = `Por ${per}: <b>${f1(st.kgPl, 1)} kg</b>` + (st.kgHa !== null ? `<br>Por hectárea: <b>${fKg(st.kgHa)}</b>${st.kgHaCi !== null ? ` (± ${fKg(st.kgHaCi)})` : ''}` : '<br><small>Falta el marco o las plantas por ha</small>') +
+      (st.total !== null ? `<br>Total parcela: <b>${fKg(st.total)}</b>` : '');
+  } else r.style.display = 'none';
+}
+function bump(d) { saCur = Math.max(0, saCur + d); if (navigator.vibrate) navigator.vibrate(15); renderSample(); }
+$('sa-m1').addEventListener('click', () => bump(-1));
+$('sa-p1').addEventListener('click', () => bump(1));
+$('sa-p5').addEventListener('click', () => bump(5));
+$('sa-p10').addEventListener('click', () => bump(10));
+$('sa-next').addEventListener('click', () => { saCounts.push(saCur); saCur = 0; renderSample(); toast(`Guardada: ${saCounts[saCounts.length - 1]}`, 1200); });
+$('sa-undo').addEventListener('click', () => { if (!saCounts.length) return; saCur = saCounts.pop(); renderSample(); });
+['sa-ma', 'sa-mb', 'sa-dens', 'sa-peso', 'sa-sup'].forEach(id => $(id).addEventListener('input', renderSample));
+['sa-unit', 'sa-per'].forEach(id => $(id).addEventListener('change', renderSample));
+$('sa-crop').innerHTML = CROPS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+$('sa-crop').addEventListener('change', () => { $('sa-peso').value = ''; applyCrop(true); });
+function openSample(it) {
+  saEdit = it || null;
+  saCounts = it ? [...it.counts] : []; saCur = 0;
+  $('sa-unit').value = it ? it.unit : 'frutos'; $('sa-per').value = it ? it.per : (current.type === 'rega' ? 'lote' : 'planta');
+  if (it && it.unit === undefined) $('sa-unit').value = 'frutos';
+  const last = it || {};
+  const fmt = (v) => v ? String(v).replace('.', ',') : '';
+  $('sa-ma').value = fmt(last.ma); $('sa-mb').value = fmt(last.mb); $('sa-dens').value = fmt(last.dens); $('sa-peso').value = fmt(last.peso); $('sa-sup').value = fmt(last.sup);
+  $('sa-name').value = it ? it.desc || '' : '';
+  $('sa-crop').value = it && it.crop ? it.crop : (settings.lastCrop || 'naranjo');
+  if (!it) applyCrop(true); else $('sa-pesohint').textContent = '';
+  $('sa-title').textContent = it ? `Muestreo ${label(it)}` : 'Contar · muestreo';
+  $('sa-suphint').textContent = '';
+  saPos = it ? it.pos : fixPos(60000); saSig = it ? it.sig : null;
+  if (!it && saPos) sigpacAt(saPos).then(sg => {
+    if (!sg || !sg.ref) return;
+    saSig = sg;
+    $('sa-suphint').textContent = `Recinto SIGPAC ${sg.ref}: ${fmtHa(sg.sup)}. Úsalo solo si todo el recinto es la parcela aforada.`;
+    if (!$('sa-sup').value) $('sa-sup').placeholder = String(Number(sg.sup).toFixed(2)).replace('.', ',') + ' (SIGPAC)';
+  });
+  renderSample(); go('sample');
+}
+$('cap-sample').addEventListener('click', () => openSample(null));
+$('sa-back').addEventListener('click', () => {
+  if ((saCounts.length || saCur) && !saEdit && !confirm('¿Salir sin guardar el muestreo?')) return;
+  go(saEdit ? 'gallery' : 'capture');
+});
+$('sa-save').addEventListener('click', async () => {
+  if (saCur) { saCounts.push(saCur); saCur = 0; }
+  if (!saCounts.length) return toast('Cuenta al menos una planta');
+  const p = saParams(), st = sampleStats(saCounts, p), ts = Date.now();
+  settings.lastCrop = $('sa-crop').value; dbPut('kv', settings, 'settings');
+  const data = { crop: $('sa-crop').value, cropName: cropOf($('sa-crop').value)[1], unit: $('sa-unit').value, per: $('sa-per').value, counts: saCounts, ma: p.ma, mb: p.mb, dens: p.dens, peso: p.peso, sup: p.sup, stats: st,
+                 desc: $('sa-name').value.trim() || `${cropOf($('sa-crop').value)[1]} · ${$('sa-unit').value}`, mod: ts };
+  if (saEdit) { Object.assign(saEdit, data); await dbPut('photos', saEdit); toast('Muestreo actualizado'); go('gallery'); return; }
+  current.scounter = (current.scounter || 0) + 1; current.updated = ts;
+  const it = Object.assign({ kind: 'sample', projectId: current.id, n: current.scounter, ts, ord: await nextOrd(current.id), pos: saPos, sig: saSig && saSig.ref ? saSig : undefined }, data);
+  it.id = await dbPut('photos', it);
+  if (saPos && !it.sig) fillSig(it);
+  await dbPut('projects', current);
+  toast(`Muestreo A${current.scounter} guardado`);
+  go('capture');
+});
+function sampleSummary(it) {
+  const st = it.stats || sampleStats(it.counts, it);
+  let t = `${st.n} ${it.per === 'cepa' ? 'cepas' : it.per === 'lote' ? 'lotes' : it.per === 'muestra' ? 'muestras' : 'plantas'} · media ${f1(st.mean)} ${it.unit}` + (st.ci !== null ? ` (± ${f1(st.ci)}, 95 %)` : '') + (st.cv !== null ? ` · CV ${f1(st.cv, 0)} %` : '');
+  if (st.kgHa !== null) t += ` · ${fKg(st.kgHa)}/ha` + (st.total !== null ? ` · total ${fKg(st.total)}` : '');
+  return t;
+}
+
 /* ================= GALERÍA ================= */
-function label(i) { return i.kind === 'point' ? 'P' + i.n : i.kind === 'measure' ? 'M' + i.n : pad3(i.n); }
-function kindName(i) { return i.kind === 'point' ? 'Punto' : i.kind === 'measure' ? 'Medida' : 'Foto'; }
+function label(i) { return i.kind === 'point' ? 'P' + i.n : i.kind === 'measure' ? 'M' + i.n : i.kind === 'sample' ? 'A' + i.n : pad3(i.n); }
+function kindName(i) { return i.kind === 'point' ? 'Punto' : i.kind === 'measure' ? 'Medida' : i.kind === 'sample' ? 'Muestreo' : 'Foto'; }
+const bigLetter = (it) => it.kind === 'point' ? 'P' : it.kind === 'measure' ? 'M' : 'A';
 $('gal-mode-grid').addEventListener('click', () => { galMode = 'grid'; renderGallery(); });
 $('gal-mode-order').addEventListener('click', () => { galMode = 'order'; renderGallery(); });
 async function renderGallery() {
@@ -1130,13 +1411,13 @@ async function renderGallery() {
     if (galMode === 'grid') {
       const b = document.createElement('button'); b.className = 'thumb';
       const noPos = it.kind === 'photo' && !it.pos;
-      b.innerHTML = (it.kind === 'photo' ? `<img src="${objUrl(it.thumb)}" alt="">` : `<div class="big-l">${it.kind === 'point' ? 'P' : 'M'}</div>`) +
+      b.innerHTML = (it.kind === 'photo' ? `<img src="${objUrl(it.thumb)}" alt="">` : `<div class="big-l">${bigLetter(it)}</div>`) +
         (it.desc ? `<i>${esc(it.desc)}</i>` : '') + `<b class="${noPos ? 'warn' : ''}">${label(it)}${noPos ? ' sin posición' : ''}${it.marks && it.marks.length ? ' ✎' : ''}</b>`;
       b.onclick = () => openItem(it);
       g.appendChild(b);
     } else {
       const d = document.createElement('div'); d.className = 'it';
-      d.innerHTML = (it.kind === 'photo' ? `<img class="ph" src="${objUrl(it.thumb)}" alt="">` : `<div class="ph">${it.kind === 'point' ? 'P' : 'M'}</div>`) +
+      d.innerHTML = (it.kind === 'photo' ? `<img class="ph" src="${objUrl(it.thumb)}" alt="">` : `<div class="ph">${bigLetter(it)}</div>`) +
         `<div class="tx"><strong>${label(it)} · ${esc(it.desc || 'sin descripción')}</strong><span>${kindName(it)}</span></div>`;
       const up = document.createElement('button'); up.className = 'mv'; up.textContent = '↑'; up.disabled = idx === 0; up.setAttribute('aria-label', 'Subir');
       const dn = document.createElement('button'); dn.className = 'mv'; dn.textContent = '↓'; dn.disabled = idx === list.length - 1; dn.setAttribute('aria-label', 'Bajar');
@@ -1163,6 +1444,8 @@ function openItem(it) {
   $('mi-desc-l').textContent = it.kind === 'point' ? 'Nota' : it.kind === 'measure' ? 'Nombre' : 'Descripción';
   $('mi-desc').value = it.desc || '';
   $('mi-photo-opts').style.display = isPhoto ? 'block' : 'none';
+  $('mi-dmg').value = it.dmg === undefined || it.dmg === null ? '' : String(it.dmg);
+  $('mi-sample').style.display = it.kind === 'sample' ? 'block' : 'none';
   $('mi-posbox').style.display = 'none';
   $('mi-nobox').checked = !!it.noBox;
   $('mi-x').value = ''; $('mi-y').value = '';
@@ -1172,6 +1455,7 @@ function openItem(it) {
 function fillKv() {
   const it = editing;
   let kv = `${fmtDate(it.ts)} · ${fmtTime(it.ts)}<br>`;
+  if (it.kind === 'sample') kv += esc(sampleSummary(it)) + '<br>';
   if (it.kind === 'measure') {
     kv += `${it.pts.length} puntos · ${it.closed ? 'perímetro' : 'longitud'} ${fmtLen(it.len)}${it.area !== null ? ' · superficie ' + fmtArea(it.area) : ''} (estimación GPS)`;
   } else if (it.pos) {
@@ -1191,6 +1475,7 @@ $('mi-save').addEventListener('click', async () => {
   const d = $('mi-desc').value.trim();
   if (d !== (editing.desc || '')) await learn(d);
   editing.desc = d; editing.noBox = $('mi-nobox').checked; editing.mod = Date.now();
+  if (editing.kind === 'photo') editing.dmg = $('mi-dmg').value === '' ? null : +$('mi-dmg').value;
   await dbPut('photos', editing);
   $('m-item').classList.remove('on');
   renderGallery();
@@ -1222,6 +1507,7 @@ $('mi-pos-utm').addEventListener('click', async () => {
   fillSig(editing).then(ok => { if (ok) fillKv(); });
   toast('Coordenadas aplicadas');
 });
+$('mi-sample').addEventListener('click', () => { $('m-item').classList.remove('on'); openSample(editing); });
 $('mi-annotate').addEventListener('click', () => { $('m-item').classList.remove('on'); openAnnotate(editing); });
 
 /* ================= ANOTAR (FLECHA Y CÍRCULO) ================= */
@@ -1401,11 +1687,11 @@ function slug(s, max = 40) {
 function projSlug(p) { return slug(p.name, 45).replace(/-/g, '_'); }
 function fileName(ph, project) { const d = slug(ph.desc, 50).toLowerCase(); return `${projSlug(project)}_${pad3(ph.n)}${d ? '_' + d : ''}.jpg`; }
 function dateTag() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
-function exportOpts() { return { box: $('exp-box').checked, marks: $('exp-marks').checked }; }
+function exportOpts() { return { box: $('exp-box').checked, marks: $('exp-marks').checked, meteo: $('exp-meteo').checked }; }
 
 function csvOf(list, project) {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256']];
+  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256', 'Daño estimado (%)', 'Muestreo']];
   for (const it of list) {
     let x = '', y = '', z = '', la = '', lo = '', ac = '';
     if (it.pos) {
@@ -1416,7 +1702,8 @@ function csvOf(list, project) {
     rows.push([label(it), kindName(it), it.desc, it.kind === 'photo' ? fileName(it, project) : '', x, y, z, la, lo, ac,
       fmtHead(it.heading), it.kind === 'measure' ? Math.round(it.len) : '', it.kind === 'measure' && it.area !== null ? Math.round(it.area) : '',
       fmtDate(it.ts), fmtTime(it.ts), it.sig && it.sig.ref ? it.sig.ref : '', it.sig && it.sig.uso ? it.sig.uso : '',
-      it.sig && it.sig.ref && it.sig.sup !== null && it.sig.sup !== undefined ? String(it.sig.sup).replace('.', ',') : '', it.sha || '']);
+      it.sig && it.sig.ref && it.sig.sup !== null && it.sig.sup !== undefined ? String(it.sig.sup).replace('.', ',') : '', it.sha || '',
+      it.dmg !== null && it.dmg !== undefined ? it.dmg : '', it.kind === 'sample' ? sampleSummary(it) + ' · recuentos: ' + it.counts.join(' ') : '']);
   }
   return '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
@@ -1468,6 +1755,7 @@ function captionOf(it) {
   else parts.push('Sin posición GPS');
   parts.push(`${fmtDate(it.ts)} ${fmtTime(it.ts)}`);
   if (it.heading !== null && it.heading !== undefined) parts.push(`orientación ${fmtHead(it.heading)}`);
+  if (it.dmg !== null && it.dmg !== undefined) parts.push(`daño estimado ${it.dmg} %`);
   return parts.join(' · ');
 }
 // Datos comunes del informe (Word y PDF)
@@ -1490,6 +1778,8 @@ function fichaRows(project, list) {
   rows.push(['Fotografías', String(photos.length)]);
   if (points.length) rows.push(['Puntos marcados', String(points.length)]);
   if (meas.length) rows.push(['Medidas', String(meas.length)]);
+  const smp = list.filter(i => i.kind === 'sample').length;
+  if (smp) rows.push(['Muestreos de aforo', String(smp)]);
   rows.push(['Sistema de referencia', 'ETRS89 · UTM huso ' + (settings.zone === 'auto' ? 'según longitud' : '30')]);
   rows.push(['Elaborado por', firmLines().join(' · ')]);
   return rows;
@@ -1507,6 +1797,74 @@ function recintoRows(list) {
   const rows = [['Recinto SIGPAC', 'Uso', 'Superficie', 'Pend. %', 'Coef. regadío', 'Incid.', 'Fotos y puntos']];
   recintosOf(list).forEach(r => rows.push([r.ref, r.uso, fmtHa(r.sup), dec(r.pend), dec(r.reg), r.inc || '', r.items.join(', ')]));
   return rows;
+}
+// Tablas adicionales del informe (iguales en Word y PDF). w = anchos relativos.
+function measRows(meas) {
+  const rows = [['Nº', 'Nombre', 'Puntos', 'Longitud / perímetro', 'Superficie', 'Frente a SIGPAC']];
+  meas.forEach(m => {
+    let cmp = '';
+    if (m.closed && m.area && m.sig && m.sig.ref && m.sig.sup) { const d = (m.area / 10000 - m.sig.sup) / m.sig.sup * 100; cmp = `${fmtHa(m.sig.sup)} (${d >= 0 ? '+' : ''}${f1(d, 0)} %)`; }
+    rows.push([label(m), m.desc || '', String(m.pts.length), fmtLen(m.len), m.area !== null ? fmtArea(m.area) : '—', cmp]);
+  });
+  return rows;
+}
+const MEAS_NOTE = 'Medidas estimadas con el GPS del teléfono (error de ±5 m o más por punto). Valores orientativos que no sustituyen a una medición topográfica ni a la superficie SIGPAC. La comparación con el SIGPAC solo tiene sentido si se recorrió el recinto completo.';
+const WCODE = (c) => c === 0 ? 'Despejado' : c <= 3 ? 'Nubes y claros' : c === 45 || c === 48 ? 'Niebla' : c >= 51 && c <= 57 ? 'Llovizna' :
+  c >= 61 && c <= 67 ? 'Lluvia' : c >= 71 && c <= 77 ? 'Nieve' : c >= 80 && c <= 82 ? 'Chubascos' : c === 85 || c === 86 ? 'Chubascos de nieve' :
+  c === 95 ? 'Tormenta' : c === 96 || c === 99 ? 'Tormenta con granizo' : '';
+function extraSections(project, list, opt) {
+  const out = [], photos = list.filter(i => i.kind === 'photo'), samples = list.filter(i => i.kind === 'sample');
+  if (samples.length) {
+    const rows = [['Nº', 'Cultivo y nombre', 'n', 'Media (± 95 %)', 'CV', 'Pl./ha', 'Peso', 'kg/pl.', 'Prod./ha', 'Total']];
+    samples.forEach(sm => {
+      const st = sampleStats(sm.counts, sm);
+      rows.push([label(sm), sm.desc || '', String(st.n), `${f1(st.mean)} ${sm.unit}` + (st.ci !== null ? ` (± ${f1(st.ci)})` : ''), st.cv !== null ? f1(st.cv, 0) + ' %' : '—',
+        st.dens ? f1(st.dens, 0) : '—', sm.peso ? f1(sm.peso, 0) + ' g' : '—', st.kgPl !== null ? f1(st.kgPl, 1) : '—',
+        st.kgHa !== null ? fKg(st.kgHa) + (st.kgHaCi !== null ? ` (± ${fKg(st.kgHaCi)})` : '') : '—', st.total !== null ? fKg(st.total) + (sm.sup ? ` en ${f1(sm.sup, 2)} ha` : '') : '—']);
+    });
+    const counts = samples.map(sm => `${label(sm)} (${sm.unit} por ${sm.per}): ${sm.counts.join(', ')}`).join('. ');
+    out.push({ title: 'Muestreos de aforo', rows, w: [5, 21, 4, 14, 6, 7, 7, 7, 15, 14],
+      note: `Recuentos: ${counts}. Estimación por muestreo: producción = media por planta × peso medio × plantas por hectárea. El margen (95 %) refleja solo el error estadístico de la media; la precisión real depende de que las plantas contadas sean representativas y de que el peso medio se haya comprobado en campo.` });
+  }
+  const dm = photos.filter(p => p.dmg !== null && p.dmg !== undefined);
+  if (dm.length) {
+    const rows = [['Foto', 'Descripción', 'Daño estimado']];
+    dm.forEach(p => rows.push([String(photos.indexOf(p) + 1), p.desc || '', p.dmg + ' %']));
+    const avg = dm.reduce((a, p) => a + p.dmg, 0) / dm.length;
+    rows.push(['', `Media de ${dm.length} foto${dm.length === 1 ? '' : 's'} valorada${dm.length === 1 ? '' : 's'}`, f1(avg, 0) + ' %']);
+    out.push({ title: 'Daño estimado por foto', rows, w: [10, 70, 20], note: 'Valoración visual del técnico en cada foto. La media es aritmética entre fotos y no equivale al daño de la parcela si las fotos no se tomaron con un muestreo representativo.' });
+  }
+  if (opt && opt.meteo && project.meteo && project.meteo.days && project.meteo.days.length) {
+    const rows = [['Fecha', 'T mín.', 'T máx.', 'Precipitación', 'Racha máx.', 'Tiempo']];
+    project.meteo.days.forEach(d => rows.push([d.date.split('-').reverse().join('/'), d.tmin === null ? '—' : f1(d.tmin) + ' °C', d.tmax === null ? '—' : f1(d.tmax) + ' °C',
+      d.prec === null ? '—' : f1(d.prec) + ' mm', d.gust === null ? '—' : f1(d.gust, 0) + ' km/h', WCODE(d.code)]));
+    out.push({ title: 'Meteorología de la zona', rows, w: [16, 12, 12, 16, 14, 30],
+      note: `Datos de modelo meteorológico de ${project.meteo.src} para el punto ${project.meteo.lat.toFixed(3)}, ${project.meteo.lon.toFixed(3)}, consultados el ${fmtDate(project.meteo.at)}. No proceden de una estación oficial: son orientativos. Para acreditar un siniestro, utilizar los datos de AEMET o de la estación de referencia.` });
+  }
+  return out;
+}
+async function getMeteo(list) {
+  const p = (list.find(i => i.pos) || {}).pos;
+  if (!p) return null;
+  const ts = list.map(i => i.ts), dstr = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const s0 = dstr(Math.min(...ts) - 3 * 864e5), e0 = dstr(Math.max(...ts));
+  const key = `${p.lat.toFixed(2)},${p.lon.toFixed(2)},${s0},${e0}`;
+  if (current.meteo && current.meteo.key === key) return current.meteo;
+  if (navigator.onLine === false) return null;
+  const old = (Date.now() - Math.max(...ts)) / 864e5 > 80;
+  const url = `${old ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast'}?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}` +
+    `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,weather_code&start_date=${s0}&end_date=${e0}&timezone=Europe%2FMadrid`;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json(), D = j.daily;
+    if (!D || !D.time) return null;
+    const days = D.time.map((t, i) => ({ date: t, tmin: D.temperature_2m_min[i], tmax: D.temperature_2m_max[i], prec: D.precipitation_sum[i], gust: D.wind_gusts_10m_max[i], code: D.weather_code[i] }));
+    current.meteo = { key, days, at: Date.now(), lat: p.lat, lon: p.lon, src: old ? 'reanálisis (Open-Meteo, ERA5)' : 'Open-Meteo' };
+    await dbPut('projects', current);
+    return current.meteo;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
 }
 const SIG_NOTE = 'Recinto SIGPAC: provincia-municipio-agregado-zona-polígono-parcela-recinto. Datos del Servicio de Consultas SIGPAC del FEGA, consultados por coordenadas en la fecha indicada en cada foto. Fuente: FEGA (licencia CC BY 4.0).';
 const SHA_NOTE = 'La huella SHA-256 identifica el archivo original tal como lo guardó el móvil al hacer la foto, sin cajetín ni marcas. Si la imagen original se modifica, la huella cambia. Sirve para comprobar que la foto no se ha retocado después; no acredita la exactitud de la posición GPS, que depende del teléfono. Para comprobarla hay que conservar el original (Paquete completo con «originales limpias»).';
@@ -1576,21 +1934,28 @@ async function buildDocx(project, list, opt, progress) {
     }
     if (meas.length) {
       body += wP('', { after: 120 });
-      const rows = [['Nº', 'Nombre', 'Puntos', 'Longitud / perímetro', 'Superficie']];
-      meas.forEach(m => rows.push([label(m), m.desc || '', String(m.pts.length), fmtLen(m.len), m.area !== null ? fmtArea(m.area) : '—']));
-      body += wTable(rows, [700, 3738, 1000, 2200, 2000], true);
-      body += wP(wRun('Medidas estimadas con el GPS del teléfono (error de ±5 m o más por punto). Valores orientativos que no sustituyen a una medición topográfica ni a la superficie SIGPAC.', { sz: 16, i: true, color: '5A554A' }), { before: 80 });
+      body += wTable(measRows(meas), [600, 2638, 800, 1900, 1700, 2000], true);
+      body += wP(wRun(MEAS_NOTE, { sz: 16, i: true, color: '5A554A' }), { before: 80 });
     }
   }
+  let firstTab = !(points.length || meas.length);
+  extraSections(project, list, opt).forEach(sec => {
+    const tot = sec.w.reduce((a, b) => a + b, 0), widths = sec.w.map(x => Math.round(x / tot * 9638));
+    body += wP(wRun(sec.title, { b: true, sz: 26, color: '1C1C1C' }), firstTab ? { pb: true, after: 160 } : { before: 360, after: 160, keep: true });
+    firstTab = false;
+    body += wTable(sec.rows, widths, true);
+    body += wP(wRun(sec.note, { sz: 16, i: true, color: '5A554A' }), { before: 80 });
+  });
   const recRows = recintoRows(list);
   if (recRows.length > 1) {
-    body += wP(wRun('Recintos SIGPAC', { b: true, sz: 26, color: '1C1C1C' }), { pb: true, after: 160 });
+    body += wP(wRun('Recintos SIGPAC', { b: true, sz: 26, color: '1C1C1C' }), firstTab ? { pb: true, after: 160 } : { before: 360, after: 160, keep: true });
+    firstTab = false;
     body += wTable(recRows, [2500, 700, 1100, 800, 900, 800, 2838], true);
     body += wP(wRun(SIG_NOTE, { sz: 16, i: true, color: '5A554A' }), { before: 80 });
   }
   const shaPh = photos.filter(p => p.sha);
   if (shaPh.length) {
-    body += wP(wRun('Anexo. Huellas de integridad de los originales', { b: true, sz: 26, color: '1C1C1C' }), { pb: recRows.length <= 1, before: recRows.length > 1 ? 360 : 0, after: 120 });
+    body += wP(wRun('Anexo. Huellas de integridad de los originales', { b: true, sz: 26, color: '1C1C1C' }), firstTab ? { pb: true, after: 120 } : { before: 360, after: 120, keep: true });
     body += wP(wRun(SHA_NOTE, { sz: 16, color: '5A554A' }), { after: 120 });
     const rows = [['Foto', 'Fecha de la toma', 'Huella SHA-256']];
     shaPh.forEach((p, i) => rows.push([String(photos.indexOf(p) + 1), `${fmtDate(p.ts)} ${fmtTime(p.ts)}` + (p.shaLate ? ' *' : ''), p.sha]));
@@ -1713,23 +2078,27 @@ async function buildPdf(project, list, opt, progress) {
       table(rows, [10, 52, 20, 22, 40, 26], true);
     }
     if (meas.length) {
-      const rows = [['Nº', 'Nombre', 'Puntos', 'Longitud / perímetro', 'Superficie']];
-      meas.forEach(m => rows.push([label(m), m.desc || '', String(m.pts.length), fmtLen(m.len), m.area !== null ? fmtArea(m.area) : '—']));
-      table(rows, [12, 66, 16, 40, 36], true);
-      para('Medidas estimadas con el GPS del teléfono (error de ±5 m o más por punto). Valores orientativos que no sustituyen a una medición topográfica ni a la superficie SIGPAC.', 8, { col: grey });
+      table(measRows(meas), [10, 46, 14, 34, 30, 36], true);
+      para(MEAS_NOTE, 8, { col: grey });
     }
   }
+  let firstTab = !(points.length || meas.length);
+  const section = (t) => { if (firstTab) newPage(); else { y += 6; ensure(45); } firstTab = false; heading(t); };
+  extraSections(project, list, opt).forEach(sec => {
+    const tot = sec.w.reduce((a, b) => a + b, 0);
+    section(sec.title);
+    table(sec.rows, sec.w.map(x => x / tot * W), true, sec.rows[0].length > 7 ? 7 : 8.5);
+    para(sec.note, 8, { col: grey });
+  });
   const recRows = recintoRows(list);
   if (recRows.length > 1) {
-    newPage(); heading('Recintos SIGPAC');
+    section('Recintos SIGPAC');
     table(recRows, [44, 12, 20, 13, 16, 13, 52], true, 8);
     para(SIG_NOTE, 8, { col: grey });
   }
   const shaPh = photos.filter(p => p.sha);
   if (shaPh.length) {
-    if (recRows.length > 1) y += 6; else newPage();
-    ensure(40);
-    heading('Anexo. Huellas de integridad de los originales');
+    section('Anexo. Huellas de integridad de los originales');
     para(SHA_NOTE, 8, { col: grey, after: 3 });
     const rows = [['Foto', 'Fecha de la toma', 'Huella SHA-256']];
     shaPh.forEach(p => rows.push([String(photos.indexOf(p) + 1), `${fmtDate(p.ts)} ${fmtTime(p.ts)}` + (p.shaLate ? ' *' : ''), p.sha]));
@@ -1757,6 +2126,7 @@ async function openExport() {
   $('exp-sub').textContent = `${current.name} · ${l.length} elemento${l.length === 1 ? '' : 's'}`;
   $('exp-progress').textContent = ''; $('exp-ready').classList.remove('on'); prepared = null;
   document.querySelectorAll('#exp-per button').forEach(b => b.classList.toggle('on', +b.dataset.n === perPage));
+  $('exp-meteo').checked = false;
   const miss = advStatus(current.type, l).filter(a => !a.done).map(a => a.t);
   $('exp-adv').style.display = miss.length ? '' : 'none';
   $('exp-adv').textContent = miss.length ? `Consejo: en este proyecto faltan fotos de ${miss.join(', ')}. Puedes exportar igual.` : '';
@@ -1975,6 +2345,32 @@ $('set-clearhist').addEventListener('click', async () => {
   history = {}; await dbPut('kv', history, 'history'); toast('Descripciones aprendidas borradas');
 });
 
+/* ================= COBERTURA ================= */
+// El navegador no da la señal real de la antena: se estima con el tipo y la velocidad de la conexión
+// (Chrome en Android). En iPhone solo se sabe si hay o no conexión.
+function netLevel() {
+  if (navigator.onLine === false) return { bars: 0, txt: 'Sin cobertura' };
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!c || !c.effectiveType) return { bars: 4, txt: '' };
+  const t = c.effectiveType, d = c.downlink || 0;
+  if (t === 'slow-2g') return { bars: 1, txt: '2G' };
+  if (t === '2g') return { bars: 1, txt: '2G' };
+  if (t === '3g') return { bars: 2, txt: '3G' };
+  return d >= 5 ? { bars: 4, txt: '4G' } : d >= 1.5 ? { bars: 3, txt: '4G' } : { bars: 2, txt: '4G' };
+}
+function renderNet() {
+  const n = netLevel();
+  document.querySelectorAll('[data-net]').forEach(el => {
+    el.classList.toggle('off', n.bars === 0);
+    el.querySelectorAll('.bars i').forEach((b, i) => b.classList.toggle('on', i < n.bars));
+    el.querySelector('.lbl').textContent = n.bars === 0 ? 'Sin cobertura' : n.txt;
+    el.setAttribute('aria-label', n.bars === 0 ? 'Sin cobertura' : `Cobertura: ${n.bars} de 4`);
+  });
+}
+window.addEventListener('online', renderNet); window.addEventListener('offline', renderNet);
+{ const c = navigator.connection; if (c && c.addEventListener) c.addEventListener('change', renderNet); }
+setInterval(renderNet, 15000);
+
 /* ================= ARRANQUE ================= */
 // Pasa los proyectos con tipos de versiones anteriores al tipo nuevo equivalente
 async function migrateTypes() {
@@ -1989,7 +2385,7 @@ async function migrateTypes() {
   history = (await dbGet('kv', 'history')) || {};
   try { await migrateTypes(); } catch (e) {}
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  renderProjects();
+  renderProjects(); renderNet();
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;
     let reloaded = false;
