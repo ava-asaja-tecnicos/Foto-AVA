@@ -66,6 +66,12 @@
   .cover { position:relative; height:calc(env(safe-area-inset-top) + 300px); overflow:hidden; background:#1C1C1C; }
   .cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0%; }
   .cover .shade { position:absolute; inset:0; background:linear-gradient(rgba(20,20,20,.35), rgba(20,20,20,0) 25%, rgba(20,20,20,0) 55%, rgba(20,20,20,.85)); }
+  #s-capture #cap-note { background:#2A2721; color:#F3EBD6; border-color:#5A5040; min-height:74px; }
+  #s-capture #cap-note:focus { border-color:#E6C65C; }
+  #s-capture #cap-note:disabled { opacity:.55; }
+  .gnote { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .gnote h3 { margin:0 0 2px; font-size:15px; }
+  .gnote .muted { display:block; margin-bottom:8px; }
   .instbar { background:#1C1C1C; color:#fff; border-radius:14px; padding:12px 14px; margin-bottom:14px; display:none; font-size:14px; line-height:1.45; }
   .instbar.on { display:block; }
   .instbar b { color:#E6C65C; }
@@ -203,7 +209,7 @@
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
     <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v2.0</span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v2.1</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
@@ -290,6 +296,9 @@
     </div>
 
     <div class="accwarn" id="cap-accwarn"></div>
+    <label class="f" for="cap-note" id="cap-note-l">Notas de la parcela</label>
+    <textarea id="cap-note" placeholder="Dicta o escribe lo que ves: cosecha caída, daños de hongos, estado del cultivo…"></textarea>
+    <span class="muted" id="cap-note-h" style="display:block;margin:2px 0 6px;color:#B9AE92"></span>
     <div id="cap-fincabox" style="display:none">
       <label class="f" for="cap-finca">Finca (se mantiene para las siguientes fotos)</label>
       <input class="txt" id="cap-finca" list="fincas" placeholder="Ej.: El Pla" autocomplete="off" enterkeyhint="done">
@@ -331,9 +340,22 @@
       <button id="gal-mode-grid" class="on">Cuadrícula</button>
       <button id="gal-mode-order">Ordenar</button>
     </div>
+    <button class="big alt" id="gal-notes" style="margin:0 0 12px">Notas por parcela</button>
     <p class="muted" id="gal-hint" style="margin:0 0 10px">Toca una foto para ver sus datos, corregir la descripción o señalar con flecha o círculo.</p>
     <div class="grid" id="gal-grid"></div>
     <div class="olist" id="gal-list" style="display:none"></div>
+  </main>
+</section>
+
+<!-- ============ NOTAS POR PARCELA ============ -->
+<section class="screen" id="s-notes">
+  <header class="bar">
+    <button class="iconbtn" data-go="gallery" aria-label="Volver a la galería"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t"><strong>Notas por parcela</strong><span id="nt-sub"></span></div>
+  </header>
+  <main>
+    <p class="muted" id="nt-hint" style="margin:0 0 12px"></p>
+    <div id="nt-list"></div>
   </main>
 </section>
 
@@ -528,7 +550,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v2.0 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v2.1 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -761,6 +783,7 @@ function go(name) {
   if (name === 'all') renderAll();
   if (name === 'gallery') renderGallery();
   if (name === 'export') openExport();
+  if (name === 'notes') openNotes();
   if (name === 'settings') openSettings();
   if (name === 'capture') { refreshCaptureInfo(); autoCompass(); renderNet(); }
 }
@@ -1043,7 +1066,8 @@ async function liveSig(pos) {
   if (!moved && Date.now() - sigLive.t < 120000) return;
   sigLive.busy = true; sigLive.pos = pos; sigLive.t = Date.now();
   const s = await sigpacAt(pos);
-  sigLive.busy = false;
+  sigLive.busy = false; sigLive.sig = s;
+  syncNote();
   $('cap-sig').innerHTML = s && s.ref ? `${esc(sigShort(s))}${s.inc ? ` <small>· incid. ${esc(s.inc)}</small>` : ''}`
     : s && s.none ? '<small>SIGPAC: fuera de recinto</small>' : '<small>SIGPAC: sin cobertura; se completará al exportar</small>';
 }
@@ -1109,6 +1133,7 @@ async function refreshCaptureInfo() {
   renderChips();
   renderAdvice(items);
   syncFinca(items);
+  syncNote();
 }
 function curFinca() { return current && current.group === 'finca' ? ($('cap-finca').value.trim() || undefined) : undefined; }
 function syncFinca(items) {
@@ -1756,6 +1781,75 @@ function groupInfo(project, g) {
   return parts.filter(Boolean).join(' · ');
 }
 
+/* ================= NOTAS POR PARCELA ================= */
+const NOTE_NAME = { par: 'parcela', rec: 'recinto', finca: 'finca' };
+const NOTE_DE = { par: 'de la parcela', rec: 'del recinto', finca: 'de la finca' }, NOTE_ESTA = { par: 'esta parcela', rec: 'este recinto', finca: 'esta finca' };
+function noteMode(p) { return GROUPS[p.group] ? p.group : 'par'; }
+function noteOf(p, key) { return ((p.gnotes || {})[key] || '').trim(); }
+function liveNoteKey() {
+  const mode = noteMode(current);
+  if (mode === 'finca') { const f = $('cap-finca').value.trim(); return f ? { key: 'f:' + f.toLowerCase(), name: f } : null; }
+  const sg = sigLive.sig;
+  if (!(sg && sg.ref)) return null;
+  const code = sigCode(sg.ref, mode === 'par' ? 6 : 7);
+  return { key: code, name: code };
+}
+let noteKey = null, noteTimer = null;
+async function saveNote(key, text) {
+  if (!current || !key) return;
+  current.gnotes = current.gnotes || {};
+  if (text.trim()) current.gnotes[key] = text; else delete current.gnotes[key];
+  current.updated = Date.now();
+  await dbPut('projects', current);
+}
+function syncNote() {
+  if (!current || document.activeElement === $('cap-note')) return;
+  const mode = noteMode(current), k = liveNoteKey();
+  noteKey = k ? k.key : null;
+  $('cap-note-l').textContent = k ? `Notas ${NOTE_DE[mode]} ${k.name}` : `Notas ${NOTE_DE[mode]}`;
+  $('cap-note').disabled = !k;
+  $('cap-note').value = k ? noteOf(current, k.key) : '';
+  $('cap-note-h').textContent = k ? 'Se guarda sola. Al cambiar de ' + NOTE_NAME[mode] + ' aparecen las notas de la nueva.'
+    : mode === 'finca' ? 'Escribe primero el nombre de la finca.'
+    : 'Aún no sé en qué parcela estás (sin cobertura o fuera de recinto). Podrás escribirlas luego en la galería › «Notas por parcela».';
+}
+$('cap-note').addEventListener('focus', () => { const k = liveNoteKey(); noteKey = k ? k.key : null; });
+$('cap-note').addEventListener('input', () => { const k = noteKey, v = $('cap-note').value; clearTimeout(noteTimer); noteTimer = setTimeout(() => saveNote(k, v), 600); });
+$('cap-note').addEventListener('blur', async () => { clearTimeout(noteTimer); await saveNote(noteKey, $('cap-note').value); syncNote(); });
+$('cap-finca').addEventListener('input', () => syncNote());
+$('gal-notes').addEventListener('click', () => go('notes'));
+async function openNotes() {
+  if (!current) return go('projects');
+  const mode = noteMode(current), items = await itemsOf(current.id);
+  $('nt-sub').textContent = current.name;
+  const tmp = Object.assign({}, current, { group: mode });
+  const gs = groupsOf(applyGroups(items.slice(), tmp)).filter(g => g.key !== '~');
+  const known = new Set(gs.map(g => g.key));
+  Object.keys(current.gnotes || {}).forEach(k => { if (!known.has(k) && noteOf(current, k)) gs.push({ key: k, name: k.startsWith('f:') ? k.slice(2) : k, items: [] }); });
+  const pend = mode !== 'finca' ? items.filter(i => i.pos && !(i.sig && (i.sig.ref || i.sig.none))).length : 0;
+  $('nt-hint').textContent = (gs.length ? `Una casilla por ${NOTE_NAME[mode]}. Lo que escribas sale en el informe junto a sus fotos.` : `Todavía no hay ${NOTE_NAME[mode]}s en este proyecto.`)
+    + (pend ? ` ${pend} elemento${pend === 1 ? '' : 's'} sin consultar en el SIGPAC: sus ${NOTE_NAME[mode]}s aparecerán tras exportar o al recuperar cobertura.` : '')
+    + (GROUPS[current.group] ? '' : ' El proyecto no agrupa las fotos: las notas irán en una tabla al final del informe.');
+  $('nt-list').innerHTML = '';
+  gs.forEach(g => {
+    const box = document.createElement('div'); box.className = 'gnote';
+    const ph = g.items.filter(i => i.kind === 'photo').length;
+    box.innerHTML = `<h3>${cap1(NOTE_NAME[mode])} ${esc(g.name)}</h3><span class="muted">${ph} foto${ph === 1 ? '' : 's'}</span>`;
+    const ta = document.createElement('textarea'); ta.placeholder = 'Observaciones de ' + NOTE_ESTA[mode] + '…'; ta.value = noteOf(current, g.key);
+    let t = null;
+    ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => saveNote(g.key, ta.value), 500); });
+    ta.addEventListener('blur', () => { clearTimeout(t); saveNote(g.key, ta.value); });
+    box.appendChild(ta); $('nt-list').appendChild(box);
+  });
+}
+// Notas para el informe: con agrupación van en cada apartado; sin ella (o sin fotos en esa parcela), en una tabla final
+function noteRows(project, list) {
+  const shown = new Set(GROUPS[project.group] ? groupsOf(list.filter(i => i.kind === 'photo')).map(g => g.key) : []);
+  const mode = noteMode(project), rows = [];
+  Object.keys(project.gnotes || {}).forEach(k => { const t = noteOf(project, k); if (t && !shown.has(k)) rows.push([(k.startsWith('f:') ? k.slice(2) : k), t]); });
+  return rows.length ? [[cap1(NOTE_NAME[mode]), 'Observaciones'], ...rows] : null;
+}
+
 /* ================= EXPORTAR ================= */
 function slug(s, max = 40) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ñ/gi, 'n')
@@ -1769,7 +1863,7 @@ function exportOpts() { return { box: $('exp-box').checked, marks: $('exp-marks'
 
 function csvOf(list, project) {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256', 'Daño estimado (%)', 'Muestreo', 'Finca', 'Grupo']];
+  const rows = [['Nº', 'Tipo', 'Descripción', 'Archivo', 'X UTM', 'Y UTM', 'Huso', 'Latitud', 'Longitud', 'Precisión (m)', 'Orientación', 'Longitud medida (m)', 'Superficie (m²)', 'Fecha', 'Hora', 'Ref. SIGPAC', 'Uso SIGPAC', 'Superficie recinto (ha)', 'Huella SHA-256', 'Daño estimado (%)', 'Muestreo', 'Finca', 'Grupo', 'Notas del grupo']];
   for (const it of list) {
     let x = '', y = '', z = '', la = '', lo = '', ac = '';
     if (it.pos) {
@@ -1781,7 +1875,7 @@ function csvOf(list, project) {
       fmtHead(it.heading), it.kind === 'measure' ? Math.round(it.len) : '', it.kind === 'measure' && it.area !== null ? Math.round(it.area) : '',
       fmtDate(it.ts), fmtTime(it.ts), it.sig && it.sig.ref ? refTxt(it.sig.ref) : '', it.sig && it.sig.uso ? it.sig.uso : '',
       it.sig && it.sig.ref && it.sig.sup !== null && it.sig.sup !== undefined ? String(it.sig.sup).replace('.', ',') : '', it.sha || '',
-      it.dmg !== null && it.dmg !== undefined ? it.dmg : '', it.kind === 'sample' ? sampleSummary(it) + ' · recuentos: ' + it.counts.join(' ') : '', it.finca || '', it._g ? it._g.name : '']);
+      it.dmg !== null && it.dmg !== undefined ? it.dmg : '', it.kind === 'sample' ? sampleSummary(it) + ' · recuentos: ' + it.counts.join(' ') : '', it.finca || '', it._g ? it._g.name : '', it._g ? noteOf(project, it._g.key) : '']);
   }
   return '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n');
 }
@@ -1798,7 +1892,7 @@ function kmlOf(list, project) {
   };
   const geo = list.filter(i => i.pos || (i.kind === 'measure' && i.pts && i.pts.length));
   const gs = groupsOf(geo);
-  const pm = gs.length ? gs.map(g => `<Folder><name>${esc(groupTitle(project, g))}</name>\n${g.items.map(pmOf).join('\n')}\n</Folder>`).join('\n') : geo.map(pmOf).join('\n');
+  const pm = gs.length ? gs.map(g => `<Folder><name>${esc(groupTitle(project, g))}</name>${noteOf(project, g.key) ? `<description>${esc(noteOf(project, g.key))}</description>` : ''}\n${g.items.map(pmOf).join('\n')}\n</Folder>`).join('\n') : geo.map(pmOf).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(project.name)}</name>
 <Style id="foto"><IconStyle><color>ff1b6a10</color></IconStyle></Style>
@@ -1991,7 +2085,8 @@ async function buildDocx(project, list, opt, progress) {
                            wP(wRun(captionOf(it), { sz: 16, color: '5A554A' }), { after: it.sig && it.sig.ref ? 0 : 160, align: 'center' }) +
                            (it.sig && it.sig.ref ? wP(wRun(sigShort(it.sig), { sz: 16, color: '5A554A' }), { after: 160, align: 'center' }) : '');
   const gHead = (it) => wP(wRun(groupTitle(project, it._g), { b: true, sz: 22, color: 'FFFFFF' }), { after: 0, before: 0 }).replace('<w:pPr>', '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="1C1C1C"/>')
-    + wP(wRun(groupInfo(project, groupsOf(photos).find(g => g.key === it._g.key)), { sz: 16, color: '5A554A' }), { before: 40, after: 120, keep: true });
+    + wP(wRun(groupInfo(project, groupsOf(photos).find(g => g.key === it._g.key)), { sz: 16, color: '5A554A' }), { before: 40, after: noteOf(project, it._g.key) ? 60 : 120, keep: true })
+    + (noteOf(project, it._g.key) ? wP(wRun('Observaciones: ', { b: true, sz: 19 }) + wRun(noteOf(project, it._g.key), { sz: 19 }), { after: 160, keep: true }) : '');
   const isNewG = (i) => photos[i]._g && (i === 0 || photos[i - 1]._g.key !== photos[i]._g.key);
   if (per === 4) {
     const chunks = [];
@@ -2044,6 +2139,12 @@ async function buildDocx(project, list, opt, progress) {
     body += wTable(sec.rows, widths, true);
     body += wP(wRun(sec.note, { sz: 16, i: true, color: '5A554A' }), { before: 80 });
   });
+  const nRows = noteRows(project, list);
+  if (nRows) {
+    body += wP(wRun('Observaciones por ' + NOTE_NAME[noteMode(project)], { b: true, sz: 26, color: '1C1C1C' }), firstTab ? { pb: true, after: 160 } : { before: 360, after: 160, keep: true });
+    firstTab = false;
+    body += wTable(nRows, [2600, 7038], true);
+  }
   const recRows = recintoRows(list);
   if (recRows.length > 1) {
     body += wP(wRun('Recintos SIGPAC', { b: true, sz: 26, color: '1C1C1C' }), firstTab ? { pb: true, after: 160 } : { before: 360, after: 160, keep: true });
@@ -2158,10 +2259,22 @@ async function buildPdf(project, list, opt, progress) {
       if (ng) {
         doc.setFillColor(...ink); doc.rect(M, y, W, 8, 'F');
         font(10.5, true, [255, 255, 255]); doc.text(doc.splitTextToSize(groupTitle(project, it._g), W - 6)[0], M + 3, y + 5.5); y += 9.5;
-        para(groupInfo(project, pgs.find(g => g.key === it._g.key)), 8, { col: grey, after: 3 });
+        para(groupInfo(project, pgs.find(g => g.key === it._g.key)), 8, { col: grey, after: noteOf(project, it._g.key) ? 1.5 : 3 });
+        const nt = noteOf(project, it._g.key);
+        if (nt) {
+          font(9.5, true); const lab = 'Observaciones: '; const lw = doc.getTextWidth(lab);
+          const lines = doc.splitTextToSize(lab + nt, W);
+          lines.forEach((l, li) => {
+            if (li === 0) { font(9.5, true); doc.text(lab, M, y + 3.4); font(9.5, false); doc.text(l.slice(lab.length), M + lw, y + 3.4); }
+            else { font(9.5, false); doc.text(l, M, y + 3.4); }
+            y += 4.2;
+          });
+          y += 3;
+        }
       }
-      pageTop = y;
       const rowsN = per === 4 ? 2 : per;
+      if (BOTTOM - y < rowsN * 62) newPage();
+      pageTop = y;
       cellH = (BOTTOM - pageTop) / rowsN;
       imgH = Math.min(imgMax, cellH - 20);
     }
@@ -2203,6 +2316,8 @@ async function buildPdf(project, list, opt, progress) {
     table(sec.rows, sec.w.map(x => x / tot * W), true, sec.rows[0].length > 7 ? 7 : 8.5);
     para(sec.note, 8, { col: grey });
   });
+  const nRows = noteRows(project, list);
+  if (nRows) { section('Observaciones por ' + NOTE_NAME[noteMode(project)]); table(nRows, [44, W - 44], true, 9); }
   const recRows = recintoRows(list);
   if (recRows.length > 1) {
     section('Recintos SIGPAC');
