@@ -209,7 +209,7 @@
     <div class="shade"></div>
     <button class="iconbtn cover-set" data-go="settings" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="8" cy="18" r="2" fill="#1C1C1C"/></svg></button>
     <div class="net" data-net><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span></div>
-    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v2.1</span></div>
+    <div class="cover-t"><strong>FOTO-AVA</strong><span>Departamento Técnico · Fotos de campo · v2.2</span></div>
   </div>
   <main style="padding-top:14px">
     <button class="hero" id="hero" style="display:none">
@@ -489,6 +489,7 @@
     <button class="opt main" id="exp-pdf"><strong>Informe PDF para enviar</strong><span>El reportaje en PDF: no se puede modificar y se envía directamente por Gmail, Outlook o WhatsApp, también desde Android.</span></button>
     <button class="opt main" id="exp-word"><strong>Informe Word (.docx)</strong><span>El mismo reportaje en Word, para retocarlo antes de enviarlo.</span></button>
     <button class="opt main" id="exp-mail"><strong>ZIP para enviar por correo</strong><span>Fotos comprimidas (más ligeras), el informe en PDF y en Word y el listado de fotos en un solo archivo. Al pulsar «Compartir» eliges Correo, Gmail, Outlook o WhatsApp.</span></button>
+    <button class="opt main" id="exp-zipmail" style="display:none"><strong>ZIP con carpetas para el correo</strong><span>Fotos comprimidas en sus carpetas, informe PDF y Word y listado en un solo ZIP. Se guarda en Descargas y lo adjuntas desde Gmail con el clip.</span></button>
     <button class="opt" id="exp-wk" style="display:none"><strong>Guardar Word y mapa en el móvil</strong><span>El informe en Word y el mapa KML van a Descargas (Chrome no deja compartirlos).</span></button>
     <button class="opt" id="exp-zip"><strong>Paquete completo (.zip, fotos a máxima calidad)</strong><span>Fotos, informe PDF y Word, listado CSV y mapa KML (fotos, puntos y medidas) para Google Earth o QGIS. Marca «originales limpias» si quieres poder comprobar las huellas de integridad.</span></button>
     <button class="opt" id="exp-photos"><strong>Guardar en el móvil</strong><span>iPhone: se abre Compartir y pulsas «Guardar imágenes». Android: las fotos se guardan en Descargas y las ves en la Galería o en Google Fotos (carpeta Download).</span></button>
@@ -550,7 +551,7 @@
     <button class="big" id="set-save">Guardar ajustes</button>
     <div style="height:10px"></div>
     <button class="big alt" id="set-clearhist">Borrar las descripciones aprendidas</button>
-    <p class="muted" style="margin-top:18px">FOTO-AVA v2.1 · Los datos se guardan solo en este móvil.</p>
+    <p class="muted" style="margin-top:18px">FOTO-AVA v2.2 · Los datos se guardan solo en este móvil.</p>
   </main>
 </section>
 
@@ -2357,8 +2358,9 @@ async function openExport() {
   $('exp-meteo').checked = false;
   renderGroupChoice(l);
   $('exp-wk').style.display = IS_ANDROID ? '' : 'none';
+  $('exp-zipmail').style.display = IS_ANDROID ? '' : 'none';
   if (IS_ANDROID) $('exp-zip').innerHTML = '<strong>Paquete completo (fotos a máxima calidad)</strong><span>Informe PDF, fotos a máxima calidad y listado, para guardarlos en Drive desde el menú de compartir. Marca «originales limpias» si quieres poder comprobar las huellas.</span>';
-  if (IS_ANDROID) $('exp-mail').innerHTML = '<strong>Enviar por correo o WhatsApp</strong><span>El informe PDF, las fotos comprimidas y el listado, adjuntos de una vez desde el menú de compartir.</span>';
+  if (IS_ANDROID) $('exp-mail').innerHTML = '<strong>Enviar por correo o WhatsApp (sin carpetas)</strong><span>El informe PDF, las fotos comprimidas y el listado, adjuntos sueltos desde el menú de compartir. Si pesan demasiado, solo va el PDF y el listado.</span>';
   const miss = advStatus(current.type, l).filter(a => !a.done).map(a => a.t);
   $('exp-adv').style.display = miss.length ? '' : 'none';
   $('exp-adv').textContent = miss.length ? `Consejo: en este proyecto faltan fotos de ${miss.join(', ')}. Puedes exportar igual.` : '';
@@ -2385,7 +2387,7 @@ document.querySelectorAll('#exp-group button').forEach(b => b.addEventListener('
   current.group = b.dataset.g; await dbPut('projects', current);
   renderGroupChoice(await itemsOf(current.id));
 }));
-function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zip', 'exp-wk', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
+function setBusy(b) { ['exp-pdf', 'exp-word', 'exp-mail', 'exp-zipmail', 'exp-zip', 'exp-wk', 'exp-photos', 'exp-csv'].forEach(id => $(id).disabled = b); }
 async function markExported() { current.exportedAt = Date.now(); await dbPut('projects', current); }
 function showReady(txt) { $('exp-progress').textContent = ''; $('exp-ready-txt').textContent = txt; $('exp-ready').classList.add('on'); }
 const prog = (t) => { $('exp-progress').textContent = t; };
@@ -2417,7 +2419,9 @@ $('exp-word').addEventListener('click', async () => {
   } catch (e) { toast('Error al crear el Word: ' + e.message, 6000); prog(''); }
   setBusy(false);
 });
-$('exp-mail').addEventListener('click', async () => {
+$('exp-mail').addEventListener('click', () => mailExport(false));
+$('exp-zipmail').addEventListener('click', () => mailExport(true));
+async function mailExport(forceZip) {
   if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
   setBusy(true); $('exp-ready').classList.remove('on');
   try {
@@ -2425,7 +2429,7 @@ $('exp-mail').addEventListener('click', async () => {
     const zip = new JSZip(), opt = exportOpts();
     const photos = list.filter(i => i.kind === 'photo');
     // Android: Chrome no deja compartir un ZIP, pero sí fotos, PDF y CSV sueltos → se comparten directamente
-    if (IS_ANDROID && navigator.canShare) {
+    if (IS_ANDROID && navigator.canShare && !forceZip) {
       const files = [];
       for (let i = 0; i < photos.length; i++) {
         prog(`Comprimiendo foto ${i + 1} de ${photos.length}…`);
@@ -2438,7 +2442,7 @@ $('exp-mail').addEventListener('click', async () => {
         await markExported();
         if (total > 24 * 1048576) {
           prepared = [pdf, csv];
-          showReady(`Las ${files.length} fotos con el informe pesan ${(total / 1048576).toFixed(1).replace('.', ',')} MB y el correo no lo admitiría. Pulsa «Compartir» para enviar el informe PDF (lleva todas las fotos) y el listado; para las fotos sueltas usa el Paquete completo y Drive.`);
+          showReady(`Ojo: las ${files.length} fotos con el informe pesan ${(total / 1048576).toFixed(1).replace('.', ',')} MB, demasiado para adjuntarlas sueltas. «Compartir» enviará SOLO el informe PDF (que lleva todas las fotos) y el listado. Si necesitas mandar las fotos, usa «ZIP con carpetas para el correo».`);
         } else {
           prepared = all;
           showReady(`Listo: informe PDF, ${files.length} fotos y listado (${(total / 1048576).toFixed(1).replace('.', ',')} MB). Pulsa «Compartir» y elige Gmail, Outlook o WhatsApp: se adjuntan todos de una vez.`);
@@ -2459,10 +2463,13 @@ $('exp-mail').addEventListener('click', async () => {
     prepared = [new File([blob], name, { type: 'application/zip' })];
     await markExported();
     const big = blob.size > 20 * 1048576;
-    showReady(`ZIP listo: ${name} (${mb(blob)}).` + (big ? ' Pesa más de 20 MB: puede que el correo no lo admita; en ese caso guárdalo en Drive y envía el enlace.' : (IS_ANDROID ? ' Pulsa «Guardar»: irá a Descargas y desde Gmail u Outlook lo adjuntas con el clip.' : ' Pulsa «Compartir» y elige el correo.')));
+    if (IS_ANDROID) prepared.toDownload = true;
+    showReady(`ZIP listo: ${name} (${mb(blob)}).` + (IS_ANDROID
+      ? ' 1) Pulsa «Guardar»: irá a Descargas. 2) Abre Gmail › Redactar › clip › «Adjuntar archivo» › Descargas › elige el ZIP.' + (big ? ' Pesa más de 20 MB: Gmail te ofrecerá enviarlo como enlace de Drive; acepta.' : '')
+      : (big ? ' Pesa más de 20 MB: puede que el correo no lo admita; en ese caso guárdalo en Drive y envía el enlace.' : ' Pulsa «Compartir» y elige el correo.')));
   } catch (e) { toast('Error al preparar el ZIP: ' + e.message, 6000); prog(''); }
   setBusy(false);
-});
+}
 $('exp-zip').addEventListener('click', async () => {
   if (!(await itemsOf(current.id)).length) return toast('El proyecto está vacío');
   setBusy(true); $('exp-ready').classList.remove('on');
